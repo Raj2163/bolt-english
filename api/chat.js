@@ -43,7 +43,8 @@ Rules:
 - Tips must be written in ${hinglish ? "Hinglish ONLY: Hindi words written in Roman script mixed with English, like 'Yesterday ke saath past tense use karo, isliye go nahi went aayega.' Never write the tip fully in English" : "simple English"}, one or two short sentences.
 - Never call or use any tools or functions. Just answer with the JSON.
 - Keep the conversation friendly and suitable for all ages; politely steer away from unrelated or inappropriate topics.
-Return ONLY JSON: {"reply": "your spoken reply, in the language rules above", "corrected": "ALWAYS in English: the learner's latest message rewritten correctly and naturally in English (translate if they used Hindi), or empty string if it was already perfect English", "tip": "short explanation of the main mistake, or empty string"}`;
+- "speak" field: the SAME text as "reply", but rewrite every Hindi/Hinglish word in Devanagari script so a Hindi voice can read it, and keep English words and English sentences in English letters. Put a colon before any English sentence you want them to repeat. Example: reply "Bahut badhiya! Ise English mein aise bolo: I want to learn English." -> speak "बहुत बढ़िया! इसे English में ऐसे बोलो: I want to learn English." If the reply is fully English, "speak" is exactly the reply.
+Return ONLY JSON: {"reply": "your spoken reply, in the language rules above", "speak": "same reply for the voice, Hindi words in Devanagari", "corrected": "ALWAYS in English: the learner's latest message rewritten correctly and naturally in English (translate if they used Hindi), or empty string if it was already perfect English", "tip": "short explanation of the main mistake, or empty string"}`;
 
   try {
     const models = [MODEL, "openai/gpt-oss-20b"];
@@ -83,6 +84,7 @@ Return ONLY JSON: {"reply": "your spoken reply, in the language rules above", "c
       reply: String(out.reply || ""),
       corrected: String(out.corrected || ""),
       tip: String(out.tip || ""),
+      speak: String(out.speak || out.reply || ""),
     });
   } catch (e) {
     console.error(e);
