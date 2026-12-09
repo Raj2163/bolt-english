@@ -194,6 +194,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 {
 const $=id=>document.getElementById(id);
 const bot=$('bot'),log=$('log'),input=$('input'),statusEl=$('status'),statusText=$('statusText');
+let afterReply=()=>{};
 let history=[],busy=false,voiceOn=true,hinglish=true,micOn=false,dictBuf='',rec=null;
 const STARTERS=["Hi Bolt! How are you?","Can you help me practise for an interview?","Yesterday I go to market with my friend.","What should I say when I meet someone new?"];
 
@@ -219,7 +220,7 @@ async function speak(text,force){
 }
 
 const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMera kaam hai aapse English mein baat karna, taaki aapki English roz thodi-thodi behtar ho. Galti karne se bilkul mat ghabraiye. Main har galti ko pyaar se theek karunga aur chhota sa tip bhi dunga.";
-const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Mic button dabaiye aur bolna shuru kijiye. Bolna khatam ho to dobara dabaiye, message chala jayega.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Awaaz band karni ho to \"Bolt speaks\" dabaiye.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Upar se apna Level aur Topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
+const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Sirf ek baar mic button dabaiye, phir bas boliye. Aap rukenge to main jawab dunga aur phir se sunne lagunga. Baat band karni ho to 🎤 dobara dabaiye.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Awaaz band karni ho to \"Bolt speaks\" dabaiye.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Upar se apna Level aur Topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
 let introShown=false;
 function greet(){
   const topic=$('topic').selectedOptions[0].textContent;
@@ -251,7 +252,7 @@ async function send(text){
     out=await r.json();
   }catch(e){
     add('ai',e&&e.code==='rate'?'Thoda ruko — too many messages. Try again in a minute.':'Oops, my circuits got confused. Please try again.');
-    history.pop();setState('','Try again');busy=false;$('send').disabled=false;return;
+    history.pop();setState('','Try again');busy=false;$('send').disabled=false;afterReply();return;
   }
   const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
@@ -259,6 +260,7 @@ async function send(text){
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply);
   busy=false;$('send').disabled=false;
   await speak(reply);
+  afterReply();
 }
 
 function autosize(){input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'}
@@ -270,21 +272,40 @@ $('hindiBtn').onclick=e=>{hinglish=!hinglish;e.currentTarget.setAttribute('aria-
 $('newBtn').onclick=()=>{if(!busy)greet()};
 $('level').onchange=$('topic').onchange=()=>{if(!busy)greet()};
 
-// Browser microphone (Chrome, Edge, Android Chrome; Safari partly)
+// Conversation mode: tap the mic once, then just keep talking (like Siri)
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  $('mic').hidden=false;
-  $('mic').onclick=()=>{
-    if(!micOn){
-      if(window.speechSynthesis)speechSynthesis.cancel();
-      dictBuf='';rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=true;
-      rec.onresult=e=>{let fin='',part='';for(let i=0;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else part+=t}dictBuf=fin.trim();input.value=(fin+part).trim();autosize()};
-      rec.onerror=e=>{if(e.error==='not-allowed'){$('note').textContent='Mic permission nahi mili — you can type instead.'}};
-      rec.onend=()=>{if(micOn){micOn=false;$('mic').classList.remove('on');const t=input.value.trim();if(t)send(t);else setState('happy','Your turn — bolo!')}};
-      try{rec.start();micOn=true;$('mic').classList.add('on');setState('listening','Listening… tap 🎤 again to send')}catch(e){}
-    }else{rec&&rec.stop()}
+let convo=false,listening=false,emptyTurns=0;
+function listen(){
+  if(!convo||busy||listening||!SR)return;
+  if(window.speechSynthesis&&speechSynthesis.speaking)return;
+  rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  input.value='';autosize();
+  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;input.value=t.trim();autosize()};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopConvo();$('note').textContent='Mic ki permission nahi mili. Address bar ke 🔒 icon se Microphone ko Allow karke page refresh kijiye.'}};
+  rec.onend=()=>{
+    listening=false;if(!convo)return;
+    const t=input.value.trim();
+    if(t){emptyTurns=0;send(t)}
+    else if(++emptyTurns>=6){stopConvo();setState('happy','Mic band ho gaya — 🎤 dabakar phir boliye')}
+    else setTimeout(listen,250);
   };
-}else{$('note').textContent='Voice input works in Chrome — for now, type your message.'}
+  try{rec.start();listening=true;setState('listening','Sun raha hoon… boliye 🎙️')}catch(e){listening=false}
+}
+function stopConvo(){
+  convo=false;listening=false;emptyTurns=0;$('mic').classList.remove('on');$('mic').setAttribute('aria-label','Start conversation');
+  try{rec&&rec.abort()}catch(e){}
+  if(!busy)setState('happy','Your turn — bolo!');
+}
+afterReply=()=>{if(convo)setTimeout(listen,350)};
+if(SR){
+  $('mic').hidden=false;$('mic').title='Ek baar dabaiye aur baat shuru kijiye';
+  $('mic').onclick=()=>{
+    if(convo){stopConvo();return}
+    if(window.speechSynthesis)speechSynthesis.cancel();
+    convo=true;emptyTurns=0;$('mic').classList.add('on');$('mic').setAttribute('aria-label','Stop conversation');$('note').textContent='';
+    listen();
+  };
+}else{$('note').textContent='Bol kar baat karne ke liye website Chrome ya Edge mein kholiye. Abhi aap type kar sakte hain.'}
 
 greet();
 }
