@@ -34,32 +34,39 @@ Rules:
 - Praise effort sometimes, briefly. Never lecture.
 - If the learner writes in Hindi or Hinglish, gently show how to say it in English and encourage them to try.
 - Check ONLY the learner's latest message for grammar, word choice or unnatural phrasing (ignore missing capital letters and final punctuation).
-- Tips must be written in ${hinglish ? "simple Hinglish (Hindi in Roman script mixed with English), friendly tone" : "simple English"}, one or two short sentences.
+- Tips must be written in ${hinglish ? "Hinglish ONLY: Hindi words written in Roman script mixed with English, like 'Yesterday ke saath past tense use karo, isliye go nahi went aayega.' Never write the tip fully in English" : "simple English"}, one or two short sentences.
+- Never call or use any tools or functions. Just answer with the JSON.
 - Keep the conversation friendly and suitable for all ages; politely steer away from unrelated or inappropriate topics.
 Return ONLY JSON: {"reply": "your spoken reply", "corrected": "the learner's latest message rewritten correctly and naturally, or empty string if it was already fine", "tip": "short explanation of the main mistake, or empty string"}`;
 
   try {
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 1200,
-        temperature: 0.7,
-        reasoning_effort: "low",
-        messages: [{ role: "system", content: system }, ...msgs],
-      }),
-    });
-    if (r.status === 429) return res.status(429).json({ error: "Free limit reached" });
-    if (!r.ok) {
-      console.error("Groq error", r.status, await r.text());
-      return res.status(502).json({ error: "AI error" });
+    const models = [MODEL, "openai/gpt-oss-120b"];
+    let text = "", lastStatus = 0;
+    for (let attempt = 0; attempt < 3 && !text; attempt++) {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+        body: JSON.stringify({
+          model: models[Math.min(attempt, models.length - 1)],
+          max_tokens: 1200,
+          temperature: 0.7,
+          reasoning_effort: "low",
+          messages: [{ role: "system", content: system }, ...msgs],
+        }),
+      });
+      lastStatus = r.status;
+      if (r.status === 429) return res.status(429).json({ error: "Free limit reached" });
+      if (!r.ok) {
+        console.error("Groq error", r.status, (await r.text()).slice(0, 300));
+        continue;
+      }
+      const data = await r.json();
+      text = data.choices?.[0]?.message?.content || "";
     }
-    const data = await r.json();
-    const text = data.choices?.[0]?.message?.content || "";
+    if (!text) return res.status(502).json({ error: "AI error", status: lastStatus });
     let out;
     try {
       out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
