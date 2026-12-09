@@ -93,6 +93,9 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .hint.on{background:#ff2d55;color:#fff;animation:none}
 .talk small{color:var(--sub);font-size:13px;text-align:center}
 
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
+.segb{border:0;background:transparent;border-radius:10px;min-height:40px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
+.segb[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(78vh,720px);overflow:hidden}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -190,6 +193,10 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
       <button class="chip" id="newBtn" aria-pressed="false">New chat</button>
     </div>
+    <div class="seg" id="genderSeg" role="radiogroup" aria-label="Awaaz">
+      <button type="button" class="segb" data-g="female" role="radio">👩 Ladki ki awaaz</button>
+      <button type="button" class="segb" data-g="male" role="radio">👨 Ladke ki awaaz</button>
+    </div>
     <div class="opts" id="voiceOpts" hidden>
       <label class="field"><span>Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
       <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85">Dheere</option><option value="1" selected>Normal</option><option value="1.15">Tez</option></select></label>
@@ -249,24 +256,33 @@ function score(v){
   if(/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble/i.test(n))s-=100;
   return s;
 }
+const FEMALE=/female|woman|zira|heera|neerja|ananya|aria|jenny|samantha|victoria|karen|moira|tessa|veena|swara|kalpana|susan|hazel|libby|sonia|emma|michelle|ava|allison|serena|fiona|catherine|kate|joanna|salli|kimberly|ivy|amy|olivia|natasha|clara|leah|isla|zoe|google us english|google हिन्दी|lekha|priya|aditi|raveena/i;
+const MALE=/\bmale\b|\bman\b|david|mark|ravi|prabhat|aarav|rishi|hemant|madhur|guy|ryan|daniel|alex|fred|thomas|christopher|eric|george|\btom\b|arthur|aaron|brian|justin|matthew|joey|william|james|liam|oliver|kunal|aditya|arjun/i;
+function genderOf(v){if(/\bmale\b/i.test(v.name)&&!/female/i.test(v.name))return 'male';if(FEMALE.test(v.name))return 'female';if(MALE.test(v.name))return 'male';return '?'}
+let gender=store.get('boltGender')||'female',fakeGender=false;
 function pickVoice(){
   if(!window.speechSynthesis)return;
   voices=speechSynthesis.getVoices();
   const en=voices.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
-  hiVoice=voices.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null;
-  const saved=store.get('boltVoice');
-  voice=en.find(v=>v.name===saved)||en[0]||null;
+  const mine=en.filter(v=>genderOf(v)===gender);
+  const list=mine.length?mine:en;fakeGender=!mine.length;   // no voice of that kind -> change pitch instead
+  const hiAll=voices.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+  hiVoice=hiAll.find(v=>genderOf(v)===gender)||hiAll[0]||null;
+  const saved=store.get('boltVoice_'+gender);
+  voice=list.find(v=>v.name===saved)||list[0]||null;
   const sel=$('voiceSel');
   if(en.length){
     sel.innerHTML='';
-    en.slice(0,12).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name.replace(/Microsoft |Google /,'').replace(/ - .*$/,'').replace(/\s*\(.*\)/,'')+' · '+v.lang.replace('en-','');sel.appendChild(o)});
+    list.slice(0,12).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name.replace(/Microsoft |Google /,'').replace(/ - .*$/,'').replace(/\s*\(.*\)/,'')+' · '+v.lang.replace('en-','');sel.appendChild(o)});
     if(voice)sel.value=voice.name;
     $('voiceOpts').hidden=false;$('testVoice').hidden=false;
   }
+  document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
+document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true)});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
-$('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice',voice.name);speak("Hi! This is how I sound now. Kaisi lagi meri awaaz?",true)};
+$('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now. Kaisi lagi meri awaaz?",true)};
 $('rateSel').onchange=e=>{rate=parseFloat(e.target.value);store.set('boltRate',String(rate));speak("Is this speed better for you?",true)};
 $('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true);
 function clean(t){return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim()}
@@ -280,7 +296,7 @@ async function speak(text,force){
       const u=new SpeechSynthesisUtterance(part);
       const hi=/[ऀ-ॿ]/.test(part);const v=hi?(hiVoice||voice):voice;
       if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');
-      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);u.pitch=1.05;
+      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);u.pitch=fakeGender?(gender==='male'?0.7:1.35):(gender==='male'?0.95:1.05);
       u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
     });
     if(!bot.className.includes('talking'))break;
