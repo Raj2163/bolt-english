@@ -234,6 +234,12 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .msg .say:active{transform:scale(.9)}
 .soundbar.calm{animation:none;background:rgba(0,113,227,.1);color:#0071e3;box-shadow:none;min-height:38px;font-size:14px}
 .soundtip{margin:6px 16px 0;font-size:13px;color:#b25000;background:#fff4e5;border-radius:10px;padding:8px 10px}
+.vsw{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex:none;margin-left:auto}
+.vsw button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:4px;min-height:32px}
+.vsw button[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chat header .newchat{margin-left:0}
+#voiceSw button span{display:inline;color:inherit;font-size:13px}
+@media(max-width:420px){#voiceSw button{padding:4px 9px;font-size:19px}#voiceSw button span{display:none}}
 .soundbar{margin:10px 16px 0;min-height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff9f0a,#ff6b00);color:#fff;font-size:15px;font-weight:700;cursor:pointer;animation:pulse 1s infinite alternate;box-shadow:0 6px 18px rgba(255,120,0,.35)}
 @media(max-width:760px){.soundbar{margin:8px 10px 0;font-size:14px}}
 .choices{display:flex;flex-direction:column;gap:10px;text-align:left}
@@ -306,7 +312,8 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   .hint::after{left:-5px;top:50%;bottom:auto;transform:translateY(-50%) rotate(45deg)}
   .bigmic{width:60px;height:60px;flex:none}.bigmic svg{width:26px;height:26px}
   .status{grid-area:status;align-self:start;justify-self:start;font-size:12.5px;padding:5px 11px}
-  .chat{grid-area:chat;height:calc(100dvh - 64px);min-height:440px;border-radius:22px;position:static}
+  .chat{grid-area:chat;height:calc(100dvh - 240px);min-height:340px;border-radius:22px;position:static}
+  .bot{width:84px;max-width:84px}.app{grid-template-columns:84px minmax(0,1fr)}
   .more{grid-area:more;background:var(--surface);border-radius:20px;padding:6px 14px 12px;box-shadow:var(--shadow);border-top:0}
   .stats{gap:6px}.stats div{padding:6px 4px;border-radius:12px}.stats b{font-size:17px}.stats span{font-size:10.5px;white-space:nowrap}
   .chat header{padding:10px 14px;gap:10px}.av{width:30px;height:30px}.av::before,.av::after{top:11px;width:5px;height:7px}.av::before{left:8px}.av::after{right:8px}
@@ -426,7 +433,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   </section>
 
   <section class="card chat" aria-label="Conversation">
-    <header><img class="avimg" src="/icon-192.png" alt="" width="36" height="36"><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo" data-en="↻ New chat">↻ Naya chat</button></header>
+    <header><img class="avimg" src="/icon-192.png" alt="" width="36" height="36"><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><div class="vsw" id="voiceSw" role="radiogroup" aria-label="Bolt ki awaaz"><button type="button" data-g="female" role="radio" title="Ladki ki awaaz">👩<span data-en="Female">Ladki</span></button><button type="button" data-g="male" role="radio" title="Ladke ki awaaz">👨<span data-en="Male">Ladka</span></button></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo" data-en="↻ New chat">↻ Naya chat</button></header>
     <div class="modebar"><div class="seg" id="modeSeg" role="radiogroup" aria-label="Chat mode">
       <button type="button" class="segb" data-m="translate" role="radio" aria-checked="false" data-en="🔁 Hindi → English<small>Speak Hindi, learn English</small>">🔁 Hindi → English<small>Hindi bolo, English seekho</small></button>
       <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true" data-en="🎓 English practice<small>Speak, get corrected</small>">🎓 English practice<small>English bolo, sudhaar pao</small></button>
@@ -601,9 +608,9 @@ function pickVoice(){
     if(voice)sel.value=voice.name;
     $('voiceOpts').hidden=false;$('testVoice').hidden=false;
   }
-  document.querySelectorAll('#genderSeg .segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
+  document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
-document.querySelectorAll('#genderSeg .segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
+document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
 $('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
@@ -693,7 +700,7 @@ async function send(text){
   busy=true;$('send').disabled=true;input.value='';autosize();$('starters').innerHTML='';
   if(window.speechSynthesis)speechSynthesis.cancel();
   add('me',text);history.push({role:'user',content:text});
-  if(window.matchMedia('(max-width:760px)').matches){const c=document.querySelector('.chat'),r=c.getBoundingClientRect();if(r.top>window.innerHeight*.5||r.bottom<80)c.scrollIntoView({behavior:'smooth',block:'end'})}
+  if(document.activeElement!==input)showChatBottom();
   setState('thinking','Thinking…');
   let out;
   const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic});
@@ -972,6 +979,22 @@ function setMode(m){
   if(typeof micUI==='function'&&SR)micUI(convo);
 }
 document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{if(busy||mode===b.dataset.m)return;setMode(b.dataset.m)});
+
+// ---- Phone: make the chat box fill exactly the rest of the screen (no scrolling to see messages / typing box)
+const chatEl=document.querySelector('.chat');
+function fitChat(){
+  if(!window.matchMedia('(max-width:760px)').matches){chatEl.style.height='';return}
+  const top=chatEl.getBoundingClientRect().top+window.scrollY;
+  chatEl.style.height=Math.max(340,Math.round(window.innerHeight-top-10))+'px';
+}
+let fitT;const fitSoon=()=>{clearTimeout(fitT);fitT=setTimeout(fitChat,60)};
+window.addEventListener('resize',()=>{if(document.activeElement!==input)fitSoon()});
+window.addEventListener('orientationchange',fitSoon);window.addEventListener('load',fitChat);
+if(window.ResizeObserver)new ResizeObserver(fitSoon).observe(document.querySelector('.stage'));
+fitChat();
+// keep the newest message + typing box on screen after each message
+function showChatBottom(){if(!window.matchMedia('(max-width:760px)').matches)return;const r=chatEl.getBoundingClientRect();
+  if(r.bottom>window.innerHeight+2||r.top<0)window.scrollTo({top:Math.max(0,window.scrollY+r.bottom-window.innerHeight+10),behavior:'smooth'})}
 
 // ---- Audio unlock (iPhone/Safari & some phones need one tap before any sound)
 let audioUnlocked=false,silentPending=false;
