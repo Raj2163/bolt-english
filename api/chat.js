@@ -5,13 +5,41 @@
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const hits = new Map(); // simple per-IP limit (resets when the function restarts)
 
+// Only our own website may use this API (stops other sites from using up the free limit).
+function allowedOrigin(req) {
+  const o = req.headers.origin || req.headers.referer || "";
+  if (!o) return true; // same-origin requests from some browsers send no Origin
+  try {
+    const h = new URL(o).hostname;
+    return h === "bolt-english.vercel.app" || /^bolt-english[a-z0-9-]*\.vercel\.app$/.test(h) || h === "localhost" || h === "127.0.0.1";
+  } catch { return false; }
+}
+
+// Ask Groq with a time limit so a slow answer never hangs the website.
+async function askGroq(model, system, msgs, ms = 22000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "content-type": "application/json", authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      body: JSON.stringify({ model, max_tokens: 1200, temperature: 0.7, reasoning_effort: "low", messages: [{ role: "system", content: system }, ...msgs] }),
+    });
+  } finally { clearTimeout(t); }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  if (!allowedOrigin(req)) return res.status(403).json({ error: "Not allowed" });
+  if (!process.env.GROQ_API_KEY) return res.status(500).json({ error: "Server not configured" });
+  if (typeof req.body === "string") { try { req.body = JSON.parse(req.body); } catch { req.body = {}; } }
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "anon";
   const now = Date.now();
   const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
-  if (list.length >= 15) return res.status(429).json({ error: "Too many messages" });
+  if (list.length >= 20) return res.status(429).json({ error: "Too many messages" });
+  if (hits.size > 5000) hits.clear(); // keep memory small
   list.push(now);
   hits.set(ip, list);
 
@@ -80,32 +108,21 @@ Return ONLY JSON: {"verdict": "start|correct|wrong|question", "reply": "...", "s
   const systemPrompt = mode === "ask" ? askSystem : mode === "translate" ? translateSystem : mode === "coach" ? coachSystem : system;
 
   try {
-    const models = [MODEL, "openai/gpt-oss-20b"];
-    let text = "", lastStatus = 0;
-    for (let attempt = 0; attempt < 3 && !text; attempt++) {
-      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: models[Math.min(attempt, models.length - 1)],
-          max_tokens: 1200,
-          temperature: 0.7,
-          reasoning_effort: "low",
-          messages: [{ role: "system", content: systemPrompt }, ...msgs],
-        }),
-      });
+    // Try the main model, then a backup model (separate free limit) if busy, slow or failing.
+    const models = [...new Set([MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"])];
+    let text = "", lastStatus = 0, limited = 0;
+    for (let attempt = 0; attempt < 4 && !text; attempt++) {
+      const model = models[Math.min(attempt, models.length - 1)];
+      let r;
+      try { r = await askGroq(model, systemPrompt, msgs); }
+      catch (e) { console.error("Groq timeout/network", model, e && e.name); lastStatus = 504; continue; }
       lastStatus = r.status;
-      if (r.status === 429) return res.status(429).json({ error: "Free limit reached" });
-      if (!r.ok) {
-        console.error("Groq error", r.status, (await r.text()).slice(0, 300));
-        continue;
-      }
-      const data = await r.json();
+      if (r.status === 429) { limited++; continue; }
+      if (!r.ok) { console.error("Groq error", r.status, (await r.text()).slice(0, 300)); continue; }
+      const data = await r.json().catch(() => ({}));
       text = data.choices?.[0]?.message?.content || "";
     }
+    if (!text && limited) return res.status(429).json({ error: "Free limit reached" });
     if (!text) return res.status(502).json({ error: "AI error", status: lastStatus });
     let out;
     try {
