@@ -231,6 +231,18 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 @media(max-width:600px){.navbtn .lbl{display:none}.navbtn{padding:0 11px}}
 .soundbar{margin:10px 16px 0;min-height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff9f0a,#ff6b00);color:#fff;font-size:15px;font-weight:700;cursor:pointer;animation:pulse 1s infinite alternate;box-shadow:0 6px 18px rgba(255,120,0,.35)}
 @media(max-width:760px){.soundbar{margin:8px 10px 0;font-size:14px}}
+.choices{display:flex;flex-direction:column;gap:10px;text-align:left}
+.choice{text-align:left;display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:12px 14px;cursor:pointer;color:var(--ink);transition:transform .15s,border-color .15s}
+.choice:hover,.choice:focus-visible{border-color:var(--blue);transform:translateY(-1px)}
+.choice span{grid-row:span 2;font-size:28px;text-align:center}
+.choice b{font-size:16px}.choice small{color:var(--sub);font-size:13px}
+.more{border-top:1px solid var(--line);padding-top:12px}
+.more>summary{cursor:pointer;font-size:15px;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:40px}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary::after{content:"⌄";font-size:18px;transition:transform .2s}.more[open]>summary::after{transform:rotate(180deg)}
+.morebody{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.morebody .diary,.morebody .settings{border-top:1px solid var(--line)}
+.howto{font-size:13px;color:var(--sub);text-align:center;margin:-4px 0 0}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -275,7 +287,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   .hero,.feat{display:none}
   .nav .in{height:48px}
   .app{margin:8px auto 0;padding:0 10px 28px;gap:10px;grid-template-columns:96px minmax(0,1fr);
-    grid-template-areas:"stats stats" "bot talk" "bot status" "chat chat" "lvl lvl" "top top" "diary diary" "set set"}
+    grid-template-areas:"stats stats" "bot talk" "bot status" "chat chat" "more more"}
   .stage{display:contents}
   .stage>.stats{grid-area:stats}
   .bot{grid-area:bot;width:96px;max-width:96px;align-self:center}
@@ -286,8 +298,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   .bigmic{width:60px;height:60px;flex:none}.bigmic svg{width:26px;height:26px}
   .status{grid-area:status;align-self:start;justify-self:start;font-size:12.5px;padding:5px 11px}
   .chat{grid-area:chat;height:calc(100dvh - 64px);min-height:440px;border-radius:22px;position:static}
-  #grpLevel{grid-area:lvl}#grpTopic{grid-area:top}.diary{grid-area:diary}.settings{grid-area:set}
-  #grpLevel,#grpTopic,.diary,.settings{background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow);border-top:0}
+  .more{grid-area:more;background:var(--surface);border-radius:20px;padding:6px 14px 12px;box-shadow:var(--shadow);border-top:0}
   .stats{gap:6px}.stats div{padding:6px 4px;border-radius:12px}.stats b{font-size:17px}.stats span{font-size:10.5px;white-space:nowrap}
   .chat header{padding:10px 14px;gap:10px}.av{width:30px;height:30px}.av::before,.av::after{top:11px;width:5px;height:7px}.av::before{left:8px}.av::after{right:8px}
   .chat header b{font-size:15px}.chat header span{font-size:12px}
@@ -352,6 +363,9 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="bigmic" id="bigMic" aria-label="Bolt se baat shuru karo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2z"/></svg></button>
       <small id="talkSub">Ek baar dabao, phir bas bolte raho</small>
     </div>
+    <details class="more" id="moreOpts">
+      <summary>⚙️ Aur options <small style="color:var(--sub);font-weight:500">(level, topic, diary, awaaz)</small></summary>
+      <div class="morebody">
     <div class="group" id="grpLevel">
       <div class="glabel">1. Aapki English kaisi hai?</div>
       <div class="seg three" id="levelSeg" role="radiogroup" aria-label="Level">
@@ -394,6 +408,8 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
         <button class="chip" id="testVoice" type="button" hidden>🔊 Awaaz test karo</button>
       </div>
     </details>
+      </div>
+    </details>
   </section>
 
   <section class="card chat" aria-label="Conversation">
@@ -419,9 +435,12 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   <div class="wcard">
     <div class="wbot" aria-hidden="true">🤖</div>
     <h2>Hi! Main Bolt hoon 👋</h2>
-    <p>Aapka English practice dost. Mujhse milne ke liye neeche dabaiye — main apna intro sunaunga.</p>
-    <button type="button" class="navbtn wgo" id="wGo">▶ Bolt se milo</button>
-    <button type="button" class="wskip" id="wSkip">Abhi nahi, seedha shuru karo</button>
+    <p>Aap kya karna chahte ho? Ek chuno:</p>
+    <div class="choices">
+      <button type="button" class="choice" data-pick="translate"><span>🔁</span><b>Hindi se English seekhna</b><small>Hindi mein bolo, main English mein bataunga</small></button>
+      <button type="button" class="choice" data-pick="practice"><span>🎓</span><b>English bolne ki practice</b><small>English mein bolo, main galti sudhaarunga</small></button>
+      <button type="button" class="choice" data-pick="ask"><span>🔍</span><b>Kuch bhi poochhna</b><small>Google jaisa — har sawaal ka jawab</small></button>
+    </div>
   </div>
 </div>
 <dialog id="shareDlg" class="sheet" aria-labelledby="shTitle">
@@ -593,10 +612,10 @@ function greet(){
     sw.onclick=()=>{askLang=askLang==='hi'?'en':'hi';try{localStorage.setItem('boltAskLang',askLang)}catch(e){}greet()};s2.appendChild(sw);
     setState('happy','Poochho — main sun raha hoon!');$('topicNow').textContent='🔍 Sawaal-jawab · '+(askLang==='hi'?'Hindi':'English');return;
   }
-  const g=$('topic').value==='free chat'?"So, let's start! Tell me, how was your day?"
+  const g=$('topic').value==='free chat'?"Chalo English mein baat karte hain! 🎓 Mujhse English mein kuch bhi kaho — galti hogi to main sudhaar dunga.\nShuru karo: How was your day?"
     :`Let's practise "${topic}" together. Are you ready to start?`;
   history=[{role:'assistant',content:g}];log.innerHTML='';
-  if(!introShown){
+  if(false){
     add('ai',INTRO);add('ai',HOWTO);
     const b=document.createElement('button');b.className='say';b.type='button';b.textContent='▶ Bolt ka intro suno';
     b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true,INTRO_SPEAK+' '+g);log.appendChild(b);
@@ -667,7 +686,8 @@ function listen(){
 function micUI(on){
   $('mic').classList.toggle('on',on);$('bigMic').classList.toggle('on',on);$('hint').classList.toggle('on',on);
   const m=window.matchMedia('(max-width:760px)').matches;
-  $('hint').textContent=on?'Main sun raha hoon… boliye 🎙️':(m?'👈 Dabao aur baat karo':'Mujhse baat karne ke liye yahan click karo 👇');
+  const what=mode==='translate'?'Hindi mein bolo':mode==='ask'?'sawaal poochho':'English mein bolo';
+  $('hint').textContent=on?'Main sun raha hoon… boliye 🎙️':(m?'👈 Dabao aur '+what:'Dabao aur '+what+' 👇');
   $('talkSub').textContent=on?'Baat band karni ho to dobara dabao':'Ek baar dabao, phir bas bolte raho';
   $('bigMic').setAttribute('aria-label',on?'Baat band karo':'Bolt se baat shuru karo');
 }
@@ -809,35 +829,43 @@ document.addEventListener('pointermove',e=>{if(/thinking/.test(bot.className))re
 setInterval(()=>{if(Date.now()-lastMove<5000||/thinking|talking|listening/.test(bot.className))return;
   const opts=[[-8,0],[0,0],[8,0],[0,-4],[6,3],[-6,3]];const o=opts[Math.floor(Math.random()*opts.length)];lookAt(o[0],o[1])},3200);
 let introPlayed=false;
-function playIntro(){
-  if(introPlayed)return;introPlayed=true;$('welcome').hidden=true;try{localStorage.setItem('boltIntroSeen','1')}catch(e){}
-  const g=history.length?history[history.length-1].content:'';
-  fx('wave',2400);unlockAudio();speak(INTRO.replace(/[🤖💬✍️🎤🇮🇳💼📈]/gu,''),true,INTRO_SPEAK);
+const MODE_SAY={
+  translate:["Hindi mein boliye, main bataunga ki English mein kaise bolte hain. Neeche mic dabaiye aur boliye.","हिंदी में बोलिए, मैं बताऊँगा कि English में कैसे बोलते हैं। नीचे mic दबाइए और बोलिए।"],
+  practice:["Chalo English mein baat karte hain! Mic dabaiye aur English mein boliye. Galti hogi to main sudhaar dunga.","चलो English में बात करते हैं! Mic दबाइए और English में बोलिए। ग़लती होगी तो मैं सुधार दूँगा।"],
+  ask:["Mujhse kuch bhi poochhiye. Pehle bataiye, jawab Hindi mein chahiye ya English mein?","मुझसे कुछ भी पूछिए। पहले बताइए, जवाब हिंदी में चाहिए या English में?"]
+};
+function playIntro(){ // kept for the sound bar: speaks the current mode's short intro
+  introPlayed=true;$('welcome').hidden=true;fx('wave',2400);unlockAudio();
+  const m=MODE_SAY[mode];if(m)speak(m[0],true,m[1]);
 }
-$('wGo').onclick=e=>{e.stopPropagation();playIntro()};
-$('wSkip').onclick=e=>{e.stopPropagation();introPlayed=true;$('welcome').hidden=true;fx('wave',2300);try{localStorage.setItem('boltIntroSeen','1')}catch(e){}};
+document.querySelectorAll('.choice').forEach(c=>c.onclick=e=>{
+  e.stopPropagation();unlockAudio();
+  try{localStorage.setItem('boltIntroSeen','1')}catch(err){}
+  $('welcome').hidden=true;introPlayed=true;
+  setMode(c.dataset.pick);fx('wave',2400);
+  const m=MODE_SAY[mode];if(m)speak(m[0],true,m[1]);
+});
 let seenIntro=false;try{seenIntro=!!localStorage.getItem('boltIntroSeen')}catch(e){}
-if(seenIntro)introPlayed=true;else $('welcome').hidden=false;
+if(seenIntro){introPlayed=true;let lm=null;try{lm=localStorage.getItem('boltMode')}catch(e){}if(lm&&lm!==mode&&MODE_SAY[lm])setMode(lm)}
+else $('welcome').hidden=false;
 setTimeout(()=>fx('wave',2300),700);
-// first click/key anywhere also starts the intro (browsers allow sound only after a tap)
-const firstTouch=e=>{document.removeEventListener('click',firstTouch,true);document.removeEventListener('keydown',firstTouch,true);
-  if(e.target&&e.target.closest&&e.target.closest('#welcome,#mic,#bigMic,#input,#send,.starters,#authBtn,#soundBar'))return;playIntro()};
-document.addEventListener('click',firstTouch,true);document.addEventListener('keydown',firstTouch,true);
 const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
 
-const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+function isMobile(){return window.matchMedia('(max-width:760px)').matches}
 function setPlaceholder(){$('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?(isMobile()?'Hindi mein likho…':'Hindi mein likho… jaise: main wahan ja raha hoon'):(isMobile()?'Type in English…':'Type in English… (Hindi bhi chalega)')}
 setPlaceholder();
 function srLang(){return mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
 // ---- Mode switch: translate / practice / ask
-document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{
-  if(busy||mode===b.dataset.m)return;mode=b.dataset.m;
+function setMode(m){
+  mode=m;try{localStorage.setItem('boltMode',m)}catch(e){}
   document.querySelectorAll('#modeSeg .segb').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.m===mode)));
-  setPlaceholder();
-  greet();if(mode==='practice')syncPickers();
-});
+  $('grpLevel').hidden=$('grpTopic').hidden=mode!=='practice';
+  setPlaceholder();greet();if(mode==='practice')syncPickers();
+  if(typeof micUI==='function'&&SR)micUI(convo);
+}
+document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{if(busy||mode===b.dataset.m)return;setMode(b.dataset.m)});
 
 // ---- Audio unlock (iPhone/Safari & some phones need one tap before any sound)
 let audioUnlocked=false,silentPending=false;
