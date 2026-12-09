@@ -217,7 +217,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .wcard p{color:var(--sub);margin:0 0 18px;font-size:16px}
 .wgo{min-height:50px;padding:0 26px;font-size:17px;background:var(--blue);color:#fff}
 .wskip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer;text-decoration:underline}
-.modebar{padding:10px 16px 0}.modebar .seg{grid-template-columns:repeat(3,minmax(0,1fr))}.modebar .segb{padding:6px 4px;line-height:1.2;font-size:13px}.langpick{display:flex;gap:8px;flex-wrap:wrap}.langpick button{min-height:44px;border-radius:999px;border:1px solid var(--blue);background:var(--surface);color:var(--blue);padding:0 18px;font-size:15px;font-weight:600;cursor:pointer}.langpick button:hover{background:var(--blue);color:#fff}
+.modebar{padding:10px 16px 0}.modebar .seg{grid-template-columns:repeat(4,minmax(0,1fr))}.modebar .segb{padding:6px 4px;line-height:1.2;font-size:13px}.langpick{display:flex;gap:8px;flex-wrap:wrap}.langpick button{min-height:44px;border-radius:999px;border:1px solid var(--blue);background:var(--surface);color:var(--blue);padding:0 18px;font-size:15px;font-weight:600;cursor:pointer}.langpick button:hover{background:var(--blue);color:#fff}
 .sheet{border:0;border-radius:24px;padding:22px;width:min(420px,calc(100vw - 24px));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 .sheet::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
 .shgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -246,6 +246,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .avimg{width:36px;height:36px;border-radius:10px;flex:none}@media(max-width:760px){.avimg{width:30px;height:30px;border-radius:8px}}
 .wbot{width:150px;height:150px;margin:-10px auto 0;animation:none}.wbot svg{width:100%;height:100%;overflow:visible}
 .wstep[hidden]{display:none}.wbtns{display:flex;flex-direction:column;gap:10px}
+.topicpick{display:flex;flex-wrap:wrap;gap:8px}.topicpick button{min-height:42px;border-radius:999px;border:1px solid var(--blue);background:var(--surface);color:var(--blue);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}.topicpick button:hover{background:var(--blue);color:#fff}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -305,7 +306,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   .stats{gap:6px}.stats div{padding:6px 4px;border-radius:12px}.stats b{font-size:17px}.stats span{font-size:10.5px;white-space:nowrap}
   .chat header{padding:10px 14px;gap:10px}.av{width:30px;height:30px}.av::before,.av::after{top:11px;width:5px;height:7px}.av::before{left:8px}.av::after{right:8px}
   .chat header b{font-size:15px}.chat header span{font-size:12px}
-  .modebar{padding:8px 10px 0}.modebar .segb{font-size:12px;min-height:38px}.modebar .segb small{display:none}
+  .modebar{padding:8px 10px 0}.modebar .seg{grid-template-columns:repeat(2,minmax(0,1fr))}.modebar .segb{font-size:12px;min-height:38px}.modebar .segb small{display:none}
   .log{padding:12px 12px;gap:8px}.msg{font-size:15px;max-width:88%;padding:9px 13px}.fix{max-width:92%}
   .starters{padding:2px 12px 8px}.starters button{font-size:13px;padding:7px 12px}
   .bar{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}.bar textarea{padding:10px 14px}
@@ -424,6 +425,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
     <div class="modebar"><div class="seg" id="modeSeg" role="radiogroup" aria-label="Chat mode">
       <button type="button" class="segb" data-m="translate" role="radio" aria-checked="false" data-en="🔁 Hindi → English<small>Speak Hindi, learn English</small>">🔁 Hindi → English<small>Hindi bolo, English seekho</small></button>
       <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true" data-en="🎓 English practice<small>Speak, get corrected</small>">🎓 English practice<small>English bolo, sudhaar pao</small></button>
+      <button type="button" class="segb" data-m="coach" role="radio" aria-checked="false" data-en="🏋️ Bolt trains you<small>Quiz training</small>">🏋️ Bolt sikhaye<small>Training</small></button>
       <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false" data-en="🔍 Ask anything<small>Like Google</small>">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
     <button type="button" class="soundbar" id="soundBar" hidden data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
@@ -463,6 +465,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <div class="choices">
         <button type="button" class="choice" data-pick="translate"><span>🔁</span><b data-en="Learn English from Hindi">Hindi se English seekhna</b><small data-en="Say it in Hindi, I'll tell you the English">Hindi mein bolo, main English mein bataunga</small></button>
         <button type="button" class="choice" data-pick="practice"><span>🎓</span><b data-en="Practise speaking English">English bolne ki practice</b><small data-en="Speak English, I'll fix your mistakes">English mein bolo, main galti sudhaarunga</small></button>
+        <button type="button" class="choice" data-pick="coach"><span>🏋️</span><b data-en="Let Bolt train me">Bolt se training lo</b><small data-en="Pick a topic — Bolt asks, you answer in English">Topic chuno — Bolt sawaal poochega, aap English mein bologe</small></button>
         <button type="button" class="choice" data-pick="ask"><span>🔍</span><b data-en="Ask anything">Kuch bhi poochhna</b><small data-en="Like Google — answers to any question">Google jaisa — har sawaal ka jawab</small></button>
       </div>
     </div>
@@ -525,7 +528,7 @@ function applyLang(){
   document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.hi===undefined)el.dataset.hi=el.innerHTML;el.innerHTML=uiLang==='en'?el.dataset.en:el.dataset.hi});
 }
 let afterReply=()=>{};
-let mode='practice';let askLang=null;try{askLang=localStorage.getItem('boltAskLang')||localStorage.getItem('boltUiLang')}catch(e){}
+let mode='practice';let coachTopic='';let askLang=null;try{askLang=localStorage.getItem('boltAskLang')||localStorage.getItem('boltUiLang')}catch(e){}
 let history=[],busy=false,voiceOn=true,hinglish=true,micOn=false,dictBuf='',rec=null;
 const STARTER_MAP={
   "free chat":["Hi Bolt! How are you?","Yesterday I go to market with my friend.","mujhe English bolne mein dar lagta hai","What is your favourite food?"],
@@ -629,6 +632,16 @@ function greet(){
   const topic=$('topic').selectedOptions[0].textContent.replace(/^\S+\s/,'');
   const s2=$('starters');
   const chips=(arr)=>{s2.innerHTML='';arr.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s2.appendChild(b)})};
+  if(mode==='coach'){
+    coachTopic='';log.innerHTML='';
+    const g=L("Main aapko English bolna sikhaunga! 🏋️\nPehle ek topic chuniye — main us topic par aapse sawaal poochunga, aap English mein jawab dena. Galat hua to main samjhaunga.","I'll train you to speak English! 🏋️\nPick a topic — I'll ask you questions about it and you answer in English. If something is wrong, I'll explain.");
+    history=[{role:'assistant',content:g}];add('ai',g);
+    s2.innerHTML='';const box=document.createElement('div');box.className='topicpick';
+    COACH_TOPICS.forEach(([hi,en])=>{const b=document.createElement('button');b.type='button';b.textContent=L(hi,en);
+      b.onclick=()=>{if(busy)return;coachTopic=en.replace(/^\S+\s/,'');$('topicNow').textContent='🏋️ '+L('Training · ','Training · ')+L(hi,en).replace(/^\S+\s/,'');send(L(hi,en))};box.appendChild(b)});
+    log.appendChild(box);
+    setState('happy',L('Topic chuniye 👆','Pick a topic 👆'));$('topicNow').textContent=L('🏋️ Bolt sikhaye','🏋️ Bolt trains you');return;
+  }
   if(mode==='translate'){
     const g=L("Hindi mein boliye ya likhiye — main bataunga ki use English mein kaise bolte hain. 🔁\nJaise: \"Main wahan ja raha hoon\" → \"I am going there.\"","Say anything in Hindi — I will tell you how to say it in English. 🔁\nExample: \"Main wahan ja raha hoon\" → \"I am going there.\"");
     history=[{role:'assistant',content:g}];log.innerHTML='';add('ai',g);
@@ -675,7 +688,7 @@ async function send(text){
   let out;
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi'})});
+      body:JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic})});
     if(r.status===429)throw{code:'rate'};
     if(!r.ok)throw{code:'server'};
     out=await r.json();
@@ -687,6 +700,10 @@ async function send(text){
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
   const isHindi=/[\u0900-\u097F]/.test(text)||!/\b(the|is|am|are|i|you|my|a|to|and|it|we|he|she|was|do|can|what|how|hi|hello)\b/i.test(text);
   if(mode==='translate'&&corr){addFix(corr,tip,true,text)}
+  if(mode==='coach'){const v=String(out.verdict||'');
+    if(v==='correct'){bump('said');addGood()}
+    else if((v==='wrong'||v==='question')&&corr){if(v==='wrong')bump('said');addFix(corr,tip,true,text)}
+    coachChips();}
   if(mode==='practice'){bump('said');
   if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi,text);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();}
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply,spk);
@@ -726,7 +743,7 @@ function listen(){
 function micUI(on){
   $('mic').classList.toggle('on',on);$('bigMic').classList.toggle('on',on);$('hint').classList.toggle('on',on);
   const m=window.matchMedia('(max-width:760px)').matches;
-  const what=mode==='translate'?L('Hindi mein bolo','speak Hindi'):mode==='ask'?L('sawaal poochho','ask a question'):L('English mein bolo','speak English');
+  const what=mode==='coach'?L('English mein jawab do','answer in English'):mode==='translate'?L('Hindi mein bolo','speak Hindi'):mode==='ask'?L('sawaal poochho','ask a question'):L('English mein bolo','speak English');
   $('hint').textContent=on?tr('Main sun raha hoon… boliye 🎙️'):(m?L('👈 Dabao aur ','👈 Tap and ')+what:L('Dabao aur ','Tap and ')+what+' 👇');
   $('talkSub').textContent=tr(on?'Baat band karni ho to dobara dabao':'Ek baar dabao, phir bas bolte raho');
   $('bigMic').setAttribute('aria-label',on?'Baat band karo':'Bolt se baat shuru karo');
@@ -872,11 +889,13 @@ let introPlayed=false;
 const MODE_SAY_HI={
   translate:["Hindi mein boliye, main bataunga ki English mein kaise bolte hain. Neeche mic dabaiye aur boliye.","हिंदी में बोलिए, मैं बताऊँगा कि English में कैसे बोलते हैं। नीचे mic दबाइए और बोलिए।"],
   practice:["Chalo English mein baat karte hain! Mic dabaiye aur English mein boliye. Galti hogi to main sudhaar dunga.","चलो English में बात करते हैं! Mic दबाइए और English में बोलिए। ग़लती होगी तो मैं सुधार दूँगा।"],
+  coach:["Main aapko English sikhaunga! Pehle ek topic chuniye, phir main sawaal poochunga.","मैं आपको English सिखाऊँगा! पहले एक topic चुनिए, फिर मैं सवाल पूछूँगा।"],
   ask:["Mujhse kuch bhi poochhiye. Neeche mic dabaiye aur apna sawaal boliye.","मुझसे कुछ भी पूछिए। नीचे mic दबाइए और अपना सवाल बोलिए।"]
 };
 const MODE_SAY_EN={
   translate:["Say anything in Hindi, and I will tell you how to say it in English. Tap the mic and speak.",""],
   practice:["Let's talk in English! Tap the mic and speak. If you make a mistake, I will fix it.",""],
+  coach:["I will train you! First pick a topic, then I will ask you questions.",""],
   ask:["Ask me anything. Tap the mic and say your question.",""]
 };
 const MODE_SAY=new Proxy({},{get:(o,k)=>(uiLang==='en'?MODE_SAY_EN:MODE_SAY_HI)[k]});
@@ -918,14 +937,18 @@ const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
 
 function isMobile(){return window.matchMedia('(max-width:760px)').matches}
-function setPlaceholder(){$('input').placeholder=mode==='ask'?L('Kuch bhi poochho…','Ask anything…'):mode==='translate'?(isMobile()?L('Hindi mein likho…','Type in Hindi…'):L('Hindi mein likho… jaise: main wahan ja raha hoon','Type in Hindi… e.g. main wahan ja raha hoon')):L('Type in English…','Type in English…')}
+function setPlaceholder(){$('input').placeholder=mode==='coach'?L('English mein jawab do… ya kuch poochho','Answer in English… or ask'):mode==='ask'?L('Kuch bhi poochho…','Ask anything…'):mode==='translate'?(isMobile()?L('Hindi mein likho…','Type in Hindi…'):L('Hindi mein likho… jaise: main wahan ja raha hoon','Type in Hindi… e.g. main wahan ja raha hoon')):L('Type in English…','Type in English…')}
 setPlaceholder();
-function srLang(){return mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
+const COACH_TOPICS=[['🏢 Office','🏢 Office'],['🛒 Market / Shopping','🛒 Shopping'],['🏫 School / College','🏫 School / College'],['🏠 Ghar aur family','🏠 Home & family'],['✈️ Travel','✈️ Travel'],['🏥 Doctor','🏥 Doctor'],['🍽️ Restaurant','🍽️ Restaurant'],['📞 Phone call','📞 Phone call'],['💼 Interview','💼 Interview'],['👫 Dost','👫 Friends']];
+function coachChips(){const s2=$('starters');s2.innerHTML='';
+  [[L('🤷 Mujhe nahi aata','🤷 I don\'t know'),L('Mujhe nahi aata, aap batao','I don\'t know, please tell me')],[L('⏭️ Agla sawaal','⏭️ Next question'),L('Agla sawaal poochho','Next question please')],[L('🔄 Topic badlo','🔄 Change topic'),null]].forEach(([l,msg])=>{
+    const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{if(busy)return;if(msg)send(msg);else greet()};s2.appendChild(b)})}
+function srLang(){return mode==='coach'?'en-IN':mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
 // ---- Mode switch: translate / practice / ask
 function setMode(m){
   mode=m;try{localStorage.setItem('boltMode',m)}catch(e){}
   document.querySelectorAll('#modeSeg .segb').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.m===mode)));
-  $('grpLevel').hidden=$('grpTopic').hidden=mode!=='practice';
+  $('grpTopic').hidden=mode!=='practice';$('grpLevel').hidden=!(mode==='practice'||mode==='coach');
   setPlaceholder();greet();if(mode==='practice')syncPickers();
   if(typeof micUI==='function'&&SR)micUI(convo);
 }
