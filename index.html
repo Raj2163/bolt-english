@@ -209,7 +209,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .wcard p{color:var(--sub);margin:0 0 18px;font-size:16px}
 .wgo{min-height:50px;padding:0 26px;font-size:17px;background:var(--blue);color:#fff}
 .wskip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer;text-decoration:underline}
-.modebar{padding:10px 16px 0}
+.modebar{padding:10px 16px 0}.modebar .seg{grid-template-columns:repeat(3,minmax(0,1fr))}.modebar .segb{padding:6px 4px;line-height:1.2;font-size:13px}.langpick{display:flex;gap:8px;flex-wrap:wrap}.langpick button{min-height:44px;border-radius:999px;border:1px solid var(--blue);background:var(--surface);color:var(--blue);padding:0 18px;font-size:15px;font-weight:600;cursor:pointer}.langpick button:hover{background:var(--blue);color:#fff}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -349,8 +349,9 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   <section class="card chat" aria-label="Conversation">
     <header><div class="av" aria-hidden="true"></div><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo">↻ Naya chat</button></header>
     <div class="modebar"><div class="seg" id="modeSeg" role="radiogroup" aria-label="Chat mode">
-      <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true">🎓 English practice</button>
-      <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false">💬 Kuch bhi poochho</button>
+      <button type="button" class="segb" data-m="translate" role="radio" aria-checked="false">🔁 Hindi → English<small>Hindi bolo, English seekho</small></button>
+      <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true">🎓 English practice<small>English bolo, sudhaar pao</small></button>
+      <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
@@ -398,7 +399,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 const $=id=>document.getElementById(id);
 const bot=$('bot'),log=$('log'),input=$('input'),statusEl=$('status'),statusText=$('statusText');
 let afterReply=()=>{};
-let mode='practice';
+let mode='practice';let askLang=null;try{askLang=localStorage.getItem('boltAskLang')}catch(e){}
 let history=[],busy=false,voiceOn=true,hinglish=true,micOn=false,dictBuf='',rec=null;
 const STARTER_MAP={
   "free chat":["Hi Bolt! How are you?","Yesterday I go to market with my friend.","mujhe English bolne mein dar lagta hai","What is your favourite food?"],
@@ -499,11 +500,30 @@ let introShown=false;
 const ASK_STARTERS=["English seekhne ke 5 tips batao","Interview mein kya pehnu?","Photosynthesis kya hota hai?","Ek achhi kahani sunao"];
 function greet(){
   const topic=$('topic').selectedOptions[0].textContent.replace(/^\S+\s/,'');
-  if(mode==='ask'){
-    const g="Poochho jo bhi poochhna hai! 🙂 Padhai, general knowledge, tips, kahani — kuch bhi. Aap English, Hindi ya Hinglish mein pooch sakte ho.";
+  const s2=$('starters');
+  const chips=(arr)=>{s2.innerHTML='';arr.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s2.appendChild(b)})};
+  if(mode==='translate'){
+    const g="Hindi mein boliye ya likhiye — main bataunga ki use English mein kaise bolte hain. 🔁\nJaise: \"Main wahan ja raha hoon\" → \"I am going there.\"";
     history=[{role:'assistant',content:g}];log.innerHTML='';add('ai',g);
-    const s2=$('starters');s2.innerHTML='';ASK_STARTERS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s2.appendChild(b)});
-    setState('happy','Poochho — main sun raha hoon!');$('topicNow').textContent='💬 Kuch bhi poochho';return;
+    chips(["Main wahan ja raha hoon","Mujhe bhookh lagi hai","Aap kahan rehte ho?","Kal meri chhutti hai","मुझे पानी चाहिए"]);
+    setState('happy','Hindi mein boliye — main English bataunga');$('topicNow').textContent='🔁 Hindi → English';return;
+  }
+  if(mode==='ask'){
+    log.innerHTML='';
+    if(!askLang){
+      const q="Main aapke har sawaal ka jawab dunga, Google ki tarah! 🔍\nPehle bataiye — jawab kis bhasha mein chahiye?";
+      history=[{role:'assistant',content:q}];add('ai',q);s2.innerHTML='';
+      const box=document.createElement('div');box.className='langpick';
+      [['hi','🇮🇳 Hindi mein'],['en','🇬🇧 English mein']].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;
+        b.onclick=()=>{askLang=v;try{localStorage.setItem('boltAskLang',v)}catch(e){}greet();speak(v==='hi'?'Theek hai! Ab main Hindi mein jawab dunga. Poochhiye!':"Great! I will answer in English. Ask me anything!",true,v==='hi'?'ठीक है! अब मैं हिंदी में जवाब दूँगा। पूछिए!':'')};box.appendChild(b)});
+      log.appendChild(box);setState('happy','Bhasha chuniye 👆');$('topicNow').textContent='🔍 Sawaal-jawab';return;
+    }
+    const g=askLang==='hi'?"Poochhiye jo bhi poochhna hai! Main Hindi mein jawab dunga. 🙂":"Ask me anything! I will answer in English. 🙂";
+    history=[{role:'assistant',content:g}];add('ai',g);
+    chips(askLang==='hi'?["English seekhne ke 5 tips batao","Photosynthesis kya hota hai?","Interview mein kya pehnu?","Ek achhi kahani sunao"]:["How can I improve my English?","What is photosynthesis?","Tips for a job interview","Tell me a short story"]);
+    const sw=document.createElement('button');sw.type='button';sw.textContent=askLang==='hi'?'🌐 English mein jawab chahiye':'🌐 Hindi mein jawab chahiye';
+    sw.onclick=()=>{askLang=askLang==='hi'?'en':'hi';try{localStorage.setItem('boltAskLang',askLang)}catch(e){}greet()};s2.appendChild(sw);
+    setState('happy','Poochho — main sun raha hoon!');$('topicNow').textContent='🔍 Sawaal-jawab · '+(askLang==='hi'?'Hindi':'English');return;
   }
   const g=$('topic').value==='free chat'?"So, let's start! Tell me, how was your day?"
     :`Let's practise "${topic}" together. Are you ready to start?`;
@@ -527,7 +547,7 @@ async function send(text){
   let out;
   try{
     const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode})});
+      body:JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi'})});
     if(r.status===429)throw{code:'rate'};
     if(!r.ok)throw{code:'server'};
     out=await r.json();
@@ -538,6 +558,7 @@ async function send(text){
   const spk=String(out.speak||'');const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
   const isHindi=/[\u0900-\u097F]/.test(text)||!/\b(the|is|am|are|i|you|my|a|to|and|it|we|he|she|was|do|can|what|how|hi|hello)\b/i.test(text);
+  if(mode==='translate'&&corr){addFix(corr,tip,true,text)}
   if(mode==='practice'){bump('said');
   if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi,text);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();}
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply,spk);
@@ -561,7 +582,7 @@ let convo=false,listening=false,emptyTurns=0;
 function listen(){
   if(!convo||busy||listening||!SR)return;
   if(window.speechSynthesis&&speechSynthesis.speaking)return;
-  rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  rec=new SR();rec.lang=srLang();rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
   input.value='';autosize();
   rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;input.value=t.trim();autosize()};
   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){stopConvo();$('note').textContent='Mic ki permission nahi mili. Address bar ke 🔒 icon se Microphone ko Allow karke page refresh kijiye.'}};
@@ -736,11 +757,12 @@ const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
 
-// ---- Mode switch: practice vs ask anything
+function srLang(){return mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
+// ---- Mode switch: translate / practice / ask
 document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{
   if(busy||mode===b.dataset.m)return;mode=b.dataset.m;
   document.querySelectorAll('#modeSeg .segb').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.m===mode)));
-  $('input').placeholder=mode==='ask'?'Kuch bhi poochho… (English, Hindi ya Hinglish)':'Message Bolt in English… (Hindi bhi chalega)';
+  $('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?'Hindi mein likho… jaise: main wahan ja raha hoon':'Type in English…';
   greet();if(mode==='practice')syncPickers();
 });
 
