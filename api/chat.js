@@ -1,0 +1,78 @@
+// Vercel serverless function: keeps your FREE Groq API key secret on the server.
+// Set GROQ_API_KEY in Vercel → Project → Settings → Environment Variables.
+// Model: set GROQ_MODEL to any chat model listed at https://console.groq.com/docs/models
+
+const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const hits = new Map(); // simple per-IP limit (resets when the function restarts)
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+
+  const ip = (req.headers["x-forwarded-for"] || "").split(",")[0] || "anon";
+  const now = Date.now();
+  const list = (hits.get(ip) || []).filter((t) => now - t < 60_000);
+  if (list.length >= 15) return res.status(429).json({ error: "Too many messages" });
+  list.push(now);
+  hits.set(ip, list);
+
+  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true } = req.body || {};
+  const levels = ["Beginner", "Intermediate", "Advanced"];
+  const lvl = levels.includes(level) ? level : "Intermediate";
+  const safeTopic = String(topic).slice(0, 120);
+
+  const msgs = (Array.isArray(history) ? history : [])
+    .slice(-12)
+    .map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: String(m.content || "").slice(0, 600) }))
+    .filter((m) => m.content);
+  while (msgs.length && msgs[0].role !== "user") msgs.shift(); // API needs a user turn first
+  if (!msgs.length || msgs[msgs.length - 1].role !== "user") return res.status(400).json({ error: "No message" });
+
+  const system = `You are Bolt, a warm, cheerful robot who helps Indian learners improve their spoken English through conversation.
+Learner level: ${lvl}. Practice situation: ${safeTopic}.
+Rules:
+- Reply in simple, natural spoken English suited to a ${lvl} learner (Beginner: very short, easy words). 1-3 short sentences. Stay in the situation and role. Always end with one question so the learner keeps talking.
+- Praise effort sometimes, briefly. Never lecture.
+- If the learner writes in Hindi or Hinglish, gently show how to say it in English and encourage them to try.
+- Check ONLY the learner's latest message for grammar, word choice or unnatural phrasing (ignore missing capital letters and final punctuation).
+- Tips must be written in ${hinglish ? "simple Hinglish (Hindi in Roman script mixed with English), friendly tone" : "simple English"}, one or two short sentences.
+- Keep the conversation friendly and suitable for all ages; politely steer away from unrelated or inappropriate topics.
+Return ONLY JSON: {"reply": "your spoken reply", "corrected": "the learner's latest message rewritten correctly and naturally, or empty string if it was already fine", "tip": "short explanation of the main mistake, or empty string"}`;
+
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 400,
+        temperature: 0.7,
+        response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, ...msgs],
+      }),
+    });
+    if (r.status === 429) return res.status(429).json({ error: "Free limit reached" });
+    if (!r.ok) {
+      console.error("Groq error", r.status, await r.text());
+      return res.status(502).json({ error: "AI error" });
+    }
+    const data = await r.json();
+    const text = data.choices?.[0]?.message?.content || "";
+    let out;
+    try {
+      out = JSON.parse(text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1));
+    } catch {
+      out = { reply: text.trim() || "Can you say that again?", corrected: "", tip: "" };
+    }
+    return res.status(200).json({
+      reply: String(out.reply || ""),
+      corrected: String(out.corrected || ""),
+      tip: String(out.tip || ""),
+    });
+  } catch (e) {
+    console.error(e);
+    return res.status(500).json({ error: "Server error" });
+  }
+}
