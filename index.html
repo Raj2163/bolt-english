@@ -95,7 +95,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .good{align-self:flex-end;font-size:13px;font-weight:600;color:var(--ok)}
 .say{align-self:flex-start;font-size:13px;color:var(--blue);font-weight:500;background:none;border:0;cursor:pointer;padding:2px 4px;min-height:28px}
 .say:hover{text-decoration:underline}
-.starters{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 12px}
+.starters{display:flex;gap:8px;overflow-x:auto;padding:4px 22px 12px;scrollbar-width:none}.starters::-webkit-scrollbar{display:none}.starters button{flex:none;white-space:nowrap}
 .starters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;font-weight:500;color:var(--blue);transition:background .2s}
 .starters button:hover{background:var(--soft)}
 .note{font-size:13px;color:var(--sub);padding:0 22px 8px;margin:0}
@@ -233,6 +233,7 @@ function greet(){
     introShown=true;
   }else{add('ai',"Naya chat shuru! 👋")}
   add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
+  if(history.length===1&&log.querySelectorAll('.msg').length>2)requestAnimationFrame(()=>{log.scrollTop=0});
 }
 
 async function send(text){
