@@ -585,16 +585,15 @@ let user=null,syncT=null;
 function queueSync(){if(!user||!window.fb)return;clearTimeout(syncT);syncT=setTimeout(pushCloud,1500)}
 async function pushCloud(){
   if(!user)return;
-  try{await fb.setDoc(fb.doc(fb.db,'users',user.uid),{name:user.displayName||'',photo:user.photoURL||'',level:$('level').value,days,diary,updatedAt:fb.serverTimestamp()},{merge:true})}catch(e){console.warn('sync failed',e)}
+  try{await fb.save(user.uid,{name:user.displayName||'',level:$('level').value,days,diary})}catch(e){console.warn('sync failed',e)}
 }
 async function pullCloud(){
   try{
-    const snap=await fb.getDoc(fb.doc(fb.db,'users',user.uid));
-    if(snap.exists()){
-      const c=snap.data()||{};
+    const c=await fb.load(user.uid);
+    if(c){
       Object.entries(c.days||{}).forEach(([k,v])=>{const l=days[k]||{};days[k]={};['said','good','rep','fixed'].forEach(f=>days[k][f]=Math.max(l[f]||0,(v&&v[f])||0))});
       saveDays();
-      const seen=new Set(diary.map(x=>x.right));(c.diary||[]).forEach(x=>{if(x&&x.right&&!seen.has(x.right)){diary.push(x);seen.add(x.right)}});
+      const seen=new Set(diary.map(x=>x.right));Object.values(c.diary||{}).forEach(x=>{if(x&&x.right&&!seen.has(x.right)){diary.push(x);seen.add(x.right)}});
       diary=diary.slice(0,50);try{localStorage.setItem('boltDiary',JSON.stringify(diary))}catch(e){}renderDiary();
       const t=days[today];if(t){st=Object.assign(st,{said:t.said||0,good:t.good||0,rep:t.rep||0,fixed:t.fixed||0});try{localStorage.setItem('boltStats',JSON.stringify(st))}catch(e){}showStats()}
     }
@@ -660,10 +659,12 @@ greet();
 // Firebase: optional Google login + saving progress (config below is public by design)
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const app=initializeApp({apiKey:"AIzaSyAL5jfNuIxV47eB77GNonjanhT3IRP-WEs",authDomain:"bolt-english.firebaseapp.com",projectId:"bolt-english",storageBucket:"bolt-english.firebasestorage.app",messagingSenderId:"912629750575",appId:"1:912629750575:web:2a54f5d9e23a2380421fda"});
-const auth=getAuth(app),db=getFirestore(app);
-window.fb={auth,db,doc,getDoc,setDoc,serverTimestamp,
+import {getDatabase,ref,get,update,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+const app=initializeApp({apiKey:"AIzaSyAL5jfNuIxV47eB77GNonjanhT3IRP-WEs",authDomain:"bolt-english.firebaseapp.com",projectId:"bolt-english",storageBucket:"bolt-english.firebasestorage.app",messagingSenderId:"912629750575",appId:"1:912629750575:web:2a54f5d9e23a2380421fda",databaseURL:"https://bolt-english-default-rtdb.firebaseio.com"});
+const auth=getAuth(app),db=getDatabase(app);
+window.fb={auth,
+  load:async uid=>(await get(ref(db,'users/'+uid))).val(),
+  save:(uid,data)=>update(ref(db,'users/'+uid),Object.assign({},data,{updatedAt:serverTimestamp()})),
   login:async()=>{const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
     try{await signInWithPopup(auth,p)}catch(e){if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await signInWithRedirect(auth,p);else throw e}},
   logout:()=>signOut(auth)};
