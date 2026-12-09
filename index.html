@@ -243,6 +243,9 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .morebody{display:flex;flex-direction:column;gap:14px;padding-top:10px}
 .morebody .diary,.morebody .settings{border-top:1px solid var(--line)}
 .howto{font-size:13px;color:var(--sub);text-align:center;margin:-4px 0 0}
+.avimg{width:36px;height:36px;border-radius:10px;flex:none}@media(max-width:760px){.avimg{width:30px;height:30px;border-radius:8px}}
+.wbot{width:150px;height:150px;margin:-10px auto 0;animation:none}.wbot svg{width:100%;height:100%;overflow:visible}
+.wstep[hidden]{display:none}.wbtns{display:flex;flex-direction:column;gap:10px}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -314,8 +317,8 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 </style>
 </head>
 <body>
-<nav class="nav"><div class="in"><div class="brand"><i></i>Bolt</div>
-  <div class="navr"><button type="button" class="navbtn ghost" id="installBtn" hidden title="Phone par app ki tarah add karo">📲<span class="lbl"> App install</span></button><button type="button" class="navbtn ghost" id="shareBtn" title="Doston ko bhejo">📤<span class="lbl"> Share</span></button><button type="button" class="navbtn ghost" id="progBtn">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
+<nav class="nav"><div class="in"><div class="brand"><img src="/icon-192.png" alt="" width="26" height="26" style="border-radius:7px">Bolt</div>
+  <div class="navr"><button type="button" class="navbtn ghost" id="installBtn" hidden title="Phone par app ki tarah add karo">📲<span class="lbl"> App install</span></button><button type="button" class="navbtn ghost" id="shareBtn" title="Doston ko bhejo">📤<span class="lbl"> Share</span></button><button type="button" class="navbtn ghost" id="progBtn" data-en="📈 My progress">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
 
 <section class="hero">
   <h1>Speak English. <span>Fearlessly.</span></h1>
@@ -324,7 +327,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 
 <main class="app">
   <section class="card stage" aria-label="Robot">
-    <div class="stats" aria-label="Aaj ki practice"><div><b id="stSaid">0</b><span>Aaj bole sentences</span></div><div><b id="stGood">0</b><span>Bilkul sahi ✓</span></div><div><b id="stRep">0</b><span>Dohraye 🎤</span></div></div>
+    <div class="stats" aria-label="Aaj ki practice"><div><b id="stSaid">0</b><span data-en="Sentences today">Aaj bole sentences</span></div><div><b id="stGood">0</b><span data-en="Perfect ✓">Bilkul sahi ✓</span></div><div><b id="stRep">0</b><span data-en="Repeated 🎤">Dohraye 🎤</span></div></div>
     <div class="bot" id="bot">
     <svg viewBox="0 0 400 400" role="img" aria-label="Bolt the robot">
       <defs>
@@ -364,10 +367,10 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <small id="talkSub">Ek baar dabao, phir bas bolte raho</small>
     </div>
     <details class="more" id="moreOpts">
-      <summary>⚙️ Aur options <small style="color:var(--sub);font-weight:500">(level, topic, diary, awaaz)</small></summary>
+      <summary><span data-en="⚙️ More options <small style='color:var(--sub);font-weight:500'>(level, topic, diary, voice)</small>">⚙️ Aur options <small style="color:var(--sub);font-weight:500">(level, topic, diary, awaaz)</small></span></summary>
       <div class="morebody">
     <div class="group" id="grpLevel">
-      <div class="glabel">1. Aapki English kaisi hai?</div>
+      <div class="glabel" data-en="1. How good is your English?">1. Aapki English kaisi hai?</div>
       <div class="seg three" id="levelSeg" role="radiogroup" aria-label="Level">
         <button type="button" class="segb" data-v="Beginner" role="radio">🌱 Shuruaat<small>Beginner</small></button>
         <button type="button" class="segb" data-v="Intermediate" role="radio">🌿 Thodi aati hai<small>Intermediate</small></button>
@@ -375,7 +378,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       </div>
     </div>
     <div class="group" id="grpTopic">
-      <div class="glabel">2. Kis baare mein practice karni hai?</div>
+      <div class="glabel" data-en="2. What do you want to practise?">2. Kis baare mein practice karni hai?</div>
       <div class="topics" id="topicChips" role="radiogroup" aria-label="Topic"></div>
     </div>
     <select id="level" hidden><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
@@ -385,27 +388,31 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <option value="introducing yourself and small talk">🙋 Apna intro</option><option value="a phone call to customer care (Bolt is the agent)">📞 Phone call</option>
       <option value="talking about your daily routine">⏰ Daily routine</option></select>
     <details class="diary" id="diary">
-      <summary><span>📒 Meri galtiyon ki diary (<span id="dCount">0</span>)</span></summary>
+      <summary><span><span data-en="📒 My mistakes diary">📒 Meri galtiyon ki diary</span> (<span id="dCount">0</span>)</span></summary>
       <ul class="dlist" id="dList"></ul>
       <p class="dempty" id="dEmpty">Abhi koi galti save nahi hui. Jab Bolt koi sentence theek karega, woh yahan aa jayega taaki aap baad mein dohra sakein.</p>
       <button class="dclear" id="dClear" type="button" hidden>Diary saaf karo</button>
     </details>
     <details class="settings">
-      <summary>⚙️ Awaaz aur settings</summary>
+      <summary data-en="⚙️ Voice & settings">⚙️ Awaaz aur settings</summary>
       <div class="sbody">
         <div class="toggles">
           <button class="chip" id="voiceBtn" aria-pressed="true">🔊 Bolt speaks</button>
           <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
         </div>
+        <div class="seg" id="uiLangSeg" role="radiogroup" aria-label="Language">
+          <button type="button" class="segb" data-ul="hi" role="radio">🇮🇳 Hindi</button>
+          <button type="button" class="segb" data-ul="en" role="radio">🇬🇧 English</button>
+        </div>
         <div class="seg" id="genderSeg" role="radiogroup" aria-label="Awaaz">
-          <button type="button" class="segb" data-g="female" role="radio">👩 Ladki ki awaaz</button>
-          <button type="button" class="segb" data-g="male" role="radio">👨 Ladke ki awaaz</button>
+          <button type="button" class="segb" data-g="female" role="radio" data-en="👩 Female voice">👩 Ladki ki awaaz</button>
+          <button type="button" class="segb" data-g="male" role="radio" data-en="👨 Male voice">👨 Ladke ki awaaz</button>
         </div>
         <div class="opts" id="voiceOpts" hidden>
-          <label class="field"><span>Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
-          <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85">Dheere</option><option value="1" selected>Normal</option><option value="1.15">Tez</option></select></label>
+          <label class="field"><span data-en="Bolt's voice">Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
+          <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85" data-en="Slow">Dheere</option><option value="1" selected>Normal</option><option value="1.15" data-en="Fast">Tez</option></select></label>
         </div>
-        <button class="chip" id="testVoice" type="button" hidden>🔊 Awaaz test karo</button>
+        <button class="chip" id="testVoice" type="button" hidden data-en="🔊 Test voice">🔊 Awaaz test karo</button>
       </div>
     </details>
       </div>
@@ -413,13 +420,13 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   </section>
 
   <section class="card chat" aria-label="Conversation">
-    <header><div class="av" aria-hidden="true"></div><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo">↻ Naya chat</button></header>
+    <header><img class="avimg" src="/icon-192.png" alt="" width="36" height="36"><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo" data-en="↻ New chat">↻ Naya chat</button></header>
     <div class="modebar"><div class="seg" id="modeSeg" role="radiogroup" aria-label="Chat mode">
-      <button type="button" class="segb" data-m="translate" role="radio" aria-checked="false">🔁 Hindi → English<small>Hindi bolo, English seekho</small></button>
-      <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true">🎓 English practice<small>English bolo, sudhaar pao</small></button>
-      <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false">🔍 Sawaal-jawab<small>Google jaisa</small></button>
+      <button type="button" class="segb" data-m="translate" role="radio" aria-checked="false" data-en="🔁 Hindi → English<small>Speak Hindi, learn English</small>">🔁 Hindi → English<small>Hindi bolo, English seekho</small></button>
+      <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true" data-en="🎓 English practice<small>Speak, get corrected</small>">🎓 English practice<small>English bolo, sudhaar pao</small></button>
+      <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false" data-en="🔍 Ask anything<small>Like Google</small>">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
-    <button type="button" class="soundbar" id="soundBar" hidden>🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
+    <button type="button" class="soundbar" id="soundBar" hidden data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
     <p class="note" id="note"></p>
@@ -433,19 +440,37 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 
 <div class="welcome" id="welcome" hidden>
   <div class="wcard">
-    <div class="wbot" aria-hidden="true">🤖</div>
-    <h2>Hi! Main Bolt hoon 👋</h2>
-    <p>Aap kya karna chahte ho? Ek chuno:</p>
-    <div class="choices">
-      <button type="button" class="choice" data-pick="translate"><span>🔁</span><b>Hindi se English seekhna</b><small>Hindi mein bolo, main English mein bataunga</small></button>
-      <button type="button" class="choice" data-pick="practice"><span>🎓</span><b>English bolne ki practice</b><small>English mein bolo, main galti sudhaarunga</small></button>
-      <button type="button" class="choice" data-pick="ask"><span>🔍</span><b>Kuch bhi poochhna</b><small>Google jaisa — har sawaal ka jawab</small></button>
+    <div class="wbot" id="wbot" aria-hidden="true"></div>
+    <div class="wstep" id="wStep1">
+      <h2>Namaste! Main Bolt hoon 👋</h2>
+      <p>Website kis bhasha mein chalani hai?<br><small>Which language do you want?</small></p>
+      <div class="choices">
+        <button type="button" class="choice" data-lang="hi"><span>🇮🇳</span><b>Hindi (Hinglish)</b><small>Button aur baatein Hindi mein</small></button>
+        <button type="button" class="choice" data-lang="en"><span>🇬🇧</span><b>English</b><small>Everything in English</small></button>
+      </div>
+    </div>
+    <div class="wstep" id="wStep2" hidden>
+      <h2 data-en="Choose Bolt's voice">Bolt ki awaaz chuno</h2>
+      <p data-en="Tap one — Bolt will say hi in that voice.">Ek dabao — Bolt usi awaaz mein Hi bolega.</p>
+      <div class="choices">
+        <button type="button" class="choice" data-voice="female"><span>👩</span><b data-en="Female voice">Ladki ki awaaz</b><small data-en="Soft and clear">Narm aur saaf</small></button>
+        <button type="button" class="choice" data-voice="male"><span>👨</span><b data-en="Male voice">Ladke ki awaaz</b><small data-en="Deep and clear">Bhaari aur saaf</small></button>
+      </div>
+    </div>
+    <div class="wstep" id="wStep3" hidden>
+      <h2 data-en="What do you want to do?">Aap kya karna chahte ho?</h2>
+      <p data-en="Pick one:">Ek chuno:</p>
+      <div class="choices">
+        <button type="button" class="choice" data-pick="translate"><span>🔁</span><b data-en="Learn English from Hindi">Hindi se English seekhna</b><small data-en="Say it in Hindi, I'll tell you the English">Hindi mein bolo, main English mein bataunga</small></button>
+        <button type="button" class="choice" data-pick="practice"><span>🎓</span><b data-en="Practise speaking English">English bolne ki practice</b><small data-en="Speak English, I'll fix your mistakes">English mein bolo, main galti sudhaarunga</small></button>
+        <button type="button" class="choice" data-pick="ask"><span>🔍</span><b data-en="Ask anything">Kuch bhi poochhna</b><small data-en="Like Google — answers to any question">Google jaisa — har sawaal ka jawab</small></button>
+      </div>
     </div>
   </div>
 </div>
 <dialog id="shareDlg" class="sheet" aria-labelledby="shTitle">
-  <div class="dh"><h2 id="shTitle">📤 Doston ko bhejo</h2><button type="button" class="x" data-close aria-label="Band karo">✕</button></div>
-  <p class="pnote">Bolt free hai — apne doston ko bhi English bolna sikhao!</p>
+  <div class="dh"><h2 id="shTitle" data-en="📤 Share with friends">📤 Doston ko bhejo</h2><button type="button" class="x" data-close aria-label="Band karo">✕</button></div>
+  <p class="pnote" data-en="Bolt is free — help your friends speak English too!">Bolt free hai — apne doston ko bhi English bolna sikhao!</p>
   <div class="shgrid">
     <a class="shbtn wa" id="shWa" target="_blank" rel="noopener">💬 WhatsApp</a>
     <a class="shbtn tg" id="shTg" target="_blank" rel="noopener">✈️ Telegram</a>
@@ -460,15 +485,15 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   <div class="steps" id="inSteps"></div>
 </dialog>
 <dialog id="progDlg" aria-labelledby="pTitle">
-  <div class="dh"><h2 id="pTitle">📈 Meri progress</h2><button type="button" class="x" id="pClose" aria-label="Band karo">✕</button></div>
+  <div class="dh"><h2 id="pTitle" data-en="📈 My progress">📈 Meri progress</h2><button type="button" class="x" id="pClose" aria-label="Band karo">✕</button></div>
   <div id="pUser" class="puser"></div>
   <div class="pgrid">
-    <div><b id="pStreak">0</b><span>🔥 Din lagataar</span></div>
-    <div><b id="pTotal">0</b><span>Kul sentences</span></div>
-    <div><b id="pAcc">–</b><span>Bilkul sahi %</span></div>
+    <div><b id="pStreak">0</b><span data-en="🔥 Day streak">🔥 Din lagataar</span></div>
+    <div><b id="pTotal">0</b><span data-en="Total sentences">Kul sentences</span></div>
+    <div><b id="pAcc">–</b><span data-en="Perfect %">Bilkul sahi %</span></div>
     <div><b id="pRep">0</b><span>Dohraye 🎤</span></div>
   </div>
-  <h3>Pichhle 7 din</h3>
+  <h3 data-en="Last 7 days">Pichhle 7 din</h3>
   <div class="bars" id="pBars"></div>
   <p class="pnote" id="pNote"></p>
   <div class="pact"><button type="button" class="navbtn ghost" id="pShare">📤 Progress share karo</button><button type="button" class="navbtn" id="pLogin" hidden><span class="g">G</span> Google se login karo</button><button type="button" class="navbtn ghost" id="pLogout" hidden>Logout</button></div>
@@ -479,13 +504,28 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   <div><h3>✍️ Pyaar se sudhaar.</h3><p>Har galti ka sahi sentence aur chhota sa tip milta hai. Phir use bol kar dohra bhi sakte ho.</p></div>
   <div><h3>💼 Asli situations.</h3><p>Interview, khana order, travel, phone call — sab ki practice pehle se kar lo.</p></div>
 </section>
-<footer>Bolt Chrome ya Edge mein sabse achha chalta hai. Aapki baatein kahin save nahi hoti — diary sirf aapke browser mein rehti hai.</footer>
+<footer data-en="Bolt works best in Chrome or Edge. Your chats are not saved — the diary stays only in your browser.">Bolt Chrome ya Edge mein sabse achha chalta hai. Aapki baatein kahin save nahi hoti — diary sirf aapke browser mein rehti hai.</footer>
 <script>
 {
 const $=id=>document.getElementById(id);
 const bot=$('bot'),log=$('log'),input=$('input'),statusEl=$('status'),statusText=$('statusText');
+let uiLang='hi';try{uiLang=localStorage.getItem('boltUiLang')||'hi'}catch(e){}
+const TR={'Your turn — bolo!':'Your turn — speak!','Bhasha chuniye 👆':'Choose a language 👆','Hindi mein boliye — main English bataunga':'Speak Hindi — I will tell you the English',
+ 'Mic band ho gaya — 🎤 dabakar phir boliye':'Mic stopped — tap 🎤 to talk again','Poochho — main sun raha hoon!':'Ask — I am listening!','Ab yeh sentence boliye…':'Now say this sentence…',
+ 'Sun raha hoon… boliye 🎙️':'Listening… speak now 🎙️','Main sun raha hoon… boliye 🎙️':'Listening… speak now 🎙️','Try again':'Try again','Getting ready…':'Getting ready…',
+ 'Baat band karni ho to dobara dabao':'Tap again to stop','Ek baar dabao, phir bas bolte raho':'Tap once, then just keep talking',
+ 'English mein aise bolo:':'Say it in English like this:','Better way to say it:':'Better way to say it:','🔊 Suno':'🔊 Listen','🎤 Ab aap bol kar dekho':'🎤 Now you say it',
+ '🎉 Shabaash! Bilkul sahi bola.':'🎉 Great! You said it perfectly.','Awaaz nahi aayi. 🎤 dabakar dobara try karo.':'I could not hear you. Tap 🎤 and try again.',
+ '✓ Perfect sentence! Shabaash 🎉':'✓ Perfect sentence! Well done 🎉','🔁 Hear again':'🔁 Hear again'};
+const TOPIC_EN=['💬 Free chat','💼 Job interview','🍔 Ordering food','✈️ Travel','🙋 Introduce yourself','📞 Phone call','⏰ Daily routine'];
+function tr(t){return uiLang==='en'&&TR[t]?TR[t]:t}
+function L(hi,en){return uiLang==='en'?en:hi}
+function applyLang(){
+  document.documentElement.lang=uiLang==='en'?'en':'hi';
+  document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.hi===undefined)el.dataset.hi=el.innerHTML;el.innerHTML=uiLang==='en'?el.dataset.en:el.dataset.hi});
+}
 let afterReply=()=>{};
-let mode='practice';let askLang=null;try{askLang=localStorage.getItem('boltAskLang')}catch(e){}
+let mode='practice';let askLang=null;try{askLang=localStorage.getItem('boltAskLang')||localStorage.getItem('boltUiLang')}catch(e){}
 let history=[],busy=false,voiceOn=true,hinglish=true,micOn=false,dictBuf='',rec=null;
 const STARTER_MAP={
   "free chat":["Hi Bolt! How are you?","Yesterday I go to market with my friend.","mujhe English bolne mein dar lagta hai","What is your favourite food?"],
@@ -497,18 +537,18 @@ const STARTER_MAP={
   "talking about your daily routine":["I wake up at 6 o'clock.","Daily I goes to office by bus.","Shaam ko main walk pe jaata hoon","What is your routine?"]
 };
 
-function setState(s,t){bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
+function setState(s,t){t=tr(t);bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
 function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function addFix(corrected,tip,hindi,original){const d=document.createElement('div');d.className='fix';
-  const h=document.createElement('b');h.textContent=hindi?'English mein aise bolo:':'Better way to say it:';const c=document.createElement('div');c.className='c';c.textContent=corrected;
+  const h=document.createElement('b');h.textContent=tr(hindi?'English mein aise bolo:':'Better way to say it:');const c=document.createElement('div');c.className='c';c.textContent=corrected;
   d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}
   const bs=document.createElement('div');bs.className='fixbtns';
-  const b1=document.createElement('button');b1.type='button';b1.textContent='🔊 Suno';b1.onclick=()=>speak(corrected,true);bs.append(b1);
+  const b1=document.createElement('button');b1.type='button';b1.textContent=tr('🔊 Suno');b1.onclick=()=>speak(corrected,true);bs.append(b1);
   const res=document.createElement('div');res.className='pres';
-  if(window.SpeechRecognition||window.webkitSpeechRecognition){const b2=document.createElement('button');b2.type='button';b2.textContent='🎤 Ab aap bol kar dekho';b2.onclick=()=>practice(corrected,res);bs.append(b2)}
+  if(window.SpeechRecognition||window.webkitSpeechRecognition){const b2=document.createElement('button');b2.type='button';b2.textContent=tr('🎤 Ab aap bol kar dekho');b2.onclick=()=>practice(corrected,res);bs.append(b2)}
   d.append(bs,res);log.appendChild(d);log.scrollTop=log.scrollHeight;
   saveDiary(original||'',corrected,tip);bump('fixed')}
-function addGood(){const d=document.createElement('div');d.className='good';d.textContent='✓ Perfect sentence! Shabaash 🎉';log.appendChild(d);bump('good')}
+function addGood(){const d=document.createElement('div');d.className='good';d.textContent=tr('✓ Perfect sentence! Shabaash 🎉');log.appendChild(d);bump('good')}
 function addReplay(text,alt){const b=document.createElement('button');b.className='say';b.type='button';b.textContent='🔁 Hear again';b.onclick=()=>speak(text,true,alt);log.appendChild(b)}
 function renderStarters(){const s=$('starters');s.innerHTML='';if(history.length>1)return;
   (STARTER_MAP[$('topic').value]||STARTER_MAP['free chat']).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s.appendChild(b)})}
@@ -590,7 +630,7 @@ function greet(){
   const s2=$('starters');
   const chips=(arr)=>{s2.innerHTML='';arr.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s2.appendChild(b)})};
   if(mode==='translate'){
-    const g="Hindi mein boliye ya likhiye — main bataunga ki use English mein kaise bolte hain. 🔁\nJaise: \"Main wahan ja raha hoon\" → \"I am going there.\"";
+    const g=L("Hindi mein boliye ya likhiye — main bataunga ki use English mein kaise bolte hain. 🔁\nJaise: \"Main wahan ja raha hoon\" → \"I am going there.\"","Say anything in Hindi — I will tell you how to say it in English. 🔁\nExample: \"Main wahan ja raha hoon\" → \"I am going there.\"");
     history=[{role:'assistant',content:g}];log.innerHTML='';add('ai',g);
     chips(["Main wahan ja raha hoon","Mujhe bhookh lagi hai","Aap kahan rehte ho?","Kal meri chhutti hai","मुझे पानी चाहिए"]);
     setState('happy','Hindi mein boliye — main English bataunga');$('topicNow').textContent='🔁 Hindi → English';return;
@@ -605,14 +645,14 @@ function greet(){
         b.onclick=()=>{askLang=v;try{localStorage.setItem('boltAskLang',v)}catch(e){}greet();speak(v==='hi'?'Theek hai! Ab main Hindi mein jawab dunga. Poochhiye!':"Great! I will answer in English. Ask me anything!",true,v==='hi'?'ठीक है! अब मैं हिंदी में जवाब दूँगा। पूछिए!':'')};box.appendChild(b)});
       log.appendChild(box);setState('happy','Bhasha chuniye 👆');$('topicNow').textContent='🔍 Sawaal-jawab';return;
     }
-    const g=askLang==='hi'?"Poochhiye jo bhi poochhna hai! Main Hindi mein jawab dunga. 🙂":"Ask me anything! I will answer in English. 🙂";
+    const g=askLang==='hi'?L("Poochhiye jo bhi poochhna hai! Main Hindi mein jawab dunga. 🙂","Ask me anything! I will answer in Hindi. 🙂"):L("Poochhiye jo bhi poochhna hai! Main English mein jawab dunga. 🙂","Ask me anything! I will answer in English. 🙂");
     history=[{role:'assistant',content:g}];add('ai',g);
     chips(askLang==='hi'?["English seekhne ke 5 tips batao","Photosynthesis kya hota hai?","Interview mein kya pehnu?","Ek achhi kahani sunao"]:["How can I improve my English?","What is photosynthesis?","Tips for a job interview","Tell me a short story"]);
-    const sw=document.createElement('button');sw.type='button';sw.textContent=askLang==='hi'?'🌐 English mein jawab chahiye':'🌐 Hindi mein jawab chahiye';
+    const sw=document.createElement('button');sw.type='button';sw.textContent=askLang==='hi'?L('🌐 English mein jawab chahiye','🌐 Answer in English'):L('🌐 Hindi mein jawab chahiye','🌐 Answer in Hindi');
     sw.onclick=()=>{askLang=askLang==='hi'?'en':'hi';try{localStorage.setItem('boltAskLang',askLang)}catch(e){}greet()};s2.appendChild(sw);
-    setState('happy','Poochho — main sun raha hoon!');$('topicNow').textContent='🔍 Sawaal-jawab · '+(askLang==='hi'?'Hindi':'English');return;
+    setState('happy','Poochho — main sun raha hoon!');$('topicNow').textContent=L('🔍 Sawaal-jawab · ','🔍 Ask anything · ')+(askLang==='hi'?'Hindi':'English');return;
   }
-  const g=$('topic').value==='free chat'?"Chalo English mein baat karte hain! 🎓 Mujhse English mein kuch bhi kaho — galti hogi to main sudhaar dunga.\nShuru karo: How was your day?"
+  const g=$('topic').value==='free chat'?L("Chalo English mein baat karte hain! 🎓 Mujhse English mein kuch bhi kaho — galti hogi to main sudhaar dunga.\nShuru karo: How was your day?","Let's talk in English! 🎓 Say anything — if there's a mistake, I'll fix it.\nStart here: How was your day?")
     :`Let's practise "${topic}" together. Are you ready to start?`;
   history=[{role:'assistant',content:g}];log.innerHTML='';
   if(false){
@@ -620,7 +660,7 @@ function greet(){
     const b=document.createElement('button');b.className='say';b.type='button';b.textContent='▶ Bolt ka intro suno';
     b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true,INTRO_SPEAK+' '+g);log.appendChild(b);
     introShown=true;
-  }else{add('ai',"Naya chat shuru! 👋")}
+  }
   add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
   if(history.length===1&&log.querySelectorAll('.msg').length>2)requestAnimationFrame(()=>{log.scrollTop=0});
 }
@@ -686,9 +726,9 @@ function listen(){
 function micUI(on){
   $('mic').classList.toggle('on',on);$('bigMic').classList.toggle('on',on);$('hint').classList.toggle('on',on);
   const m=window.matchMedia('(max-width:760px)').matches;
-  const what=mode==='translate'?'Hindi mein bolo':mode==='ask'?'sawaal poochho':'English mein bolo';
-  $('hint').textContent=on?'Main sun raha hoon… boliye 🎙️':(m?'👈 Dabao aur '+what:'Dabao aur '+what+' 👇');
-  $('talkSub').textContent=on?'Baat band karni ho to dobara dabao':'Ek baar dabao, phir bas bolte raho';
+  const what=mode==='translate'?L('Hindi mein bolo','speak Hindi'):mode==='ask'?L('sawaal poochho','ask a question'):L('English mein bolo','speak English');
+  $('hint').textContent=on?tr('Main sun raha hoon… boliye 🎙️'):(m?L('👈 Dabao aur ','👈 Tap and ')+what:L('Dabao aur ','Tap and ')+what+' 👇');
+  $('talkSub').textContent=tr(on?'Baat band karni ho to dobara dabao':'Ek baar dabao, phir bas bolte raho');
   $('bigMic').setAttribute('aria-label',on?'Baat band karo':'Bolt se baat shuru karo');
 }
 function stopConvo(){
@@ -752,7 +792,7 @@ function practice(target,res){
   res.className='pres';res.textContent='🎙️ Boliye: "'+target+'"';setState('listening','Ab yeh sentence boliye…');
   let got=false;
   r.onresult=e=>{got=true;const said=e.results[0][0].transcript;const sc=similarity(target,said);
-    if(sc>=0.8){res.className='pres ok';res.textContent='🎉 Shabaash! Bilkul sahi bola.';bump('rep')}
+    if(sc>=0.8){res.className='pres ok';res.textContent=tr('🎉 Shabaash! Bilkul sahi bola.');bump('rep')}
     else if(sc>=0.5){res.className='pres';res.textContent='👍 Lagbhag sahi! Aapne kaha: "'+said+'". Ek baar aur try karo.'}
     else{res.className='pres';res.textContent='🙂 Aapne kaha: "'+said+'". Pehle 🔊 Suno dabao, phir dobara bolo.'}};
   r.onerror=e=>{if(e.error==='not-allowed'){res.textContent='Mic ki permission chahiye — address bar ke 🔒 se Allow karo.'}};
@@ -829,32 +869,56 @@ document.addEventListener('pointermove',e=>{if(/thinking/.test(bot.className))re
 setInterval(()=>{if(Date.now()-lastMove<5000||/thinking|talking|listening/.test(bot.className))return;
   const opts=[[-8,0],[0,0],[8,0],[0,-4],[6,3],[-6,3]];const o=opts[Math.floor(Math.random()*opts.length)];lookAt(o[0],o[1])},3200);
 let introPlayed=false;
-const MODE_SAY={
+const MODE_SAY_HI={
   translate:["Hindi mein boliye, main bataunga ki English mein kaise bolte hain. Neeche mic dabaiye aur boliye.","हिंदी में बोलिए, मैं बताऊँगा कि English में कैसे बोलते हैं। नीचे mic दबाइए और बोलिए।"],
   practice:["Chalo English mein baat karte hain! Mic dabaiye aur English mein boliye. Galti hogi to main sudhaar dunga.","चलो English में बात करते हैं! Mic दबाइए और English में बोलिए। ग़लती होगी तो मैं सुधार दूँगा।"],
-  ask:["Mujhse kuch bhi poochhiye. Pehle bataiye, jawab Hindi mein chahiye ya English mein?","मुझसे कुछ भी पूछिए। पहले बताइए, जवाब हिंदी में चाहिए या English में?"]
+  ask:["Mujhse kuch bhi poochhiye. Neeche mic dabaiye aur apna sawaal boliye.","मुझसे कुछ भी पूछिए। नीचे mic दबाइए और अपना सवाल बोलिए।"]
 };
+const MODE_SAY_EN={
+  translate:["Say anything in Hindi, and I will tell you how to say it in English. Tap the mic and speak.",""],
+  practice:["Let's talk in English! Tap the mic and speak. If you make a mistake, I will fix it.",""],
+  ask:["Ask me anything. Tap the mic and say your question.",""]
+};
+const MODE_SAY=new Proxy({},{get:(o,k)=>(uiLang==='en'?MODE_SAY_EN:MODE_SAY_HI)[k]});
 function playIntro(){ // kept for the sound bar: speaks the current mode's short intro
   introPlayed=true;$('welcome').hidden=true;fx('wave',2400);unlockAudio();
   const m=MODE_SAY[mode];if(m)speak(m[0],true,m[1]);
 }
-document.querySelectorAll('.choice').forEach(c=>c.onclick=e=>{
+function showStep(n){[1,2,3].forEach(i=>$('wStep'+i).hidden=i!==n)}
+function setUiLang(l){
+  uiLang=l;try{localStorage.setItem('boltUiLang',l)}catch(e){}
+  hinglish=l!=='en';$('hindiBtn').setAttribute('aria-pressed',hinglish);$('hindiBtn').textContent=hinglish?'Tips in Hinglish':'Tips in English';
+  try{if(!localStorage.getItem('boltAskLang'))askLang=l}catch(e){askLang=l}
+  applyLang();setPlaceholder();document.querySelectorAll('#uiLangSeg .segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ul===uiLang)));if(typeof micUI==='function'&&SR)micUI(convo);syncPickers();
+}
+document.querySelectorAll('.choice[data-lang]').forEach(c=>c.onclick=e=>{e.stopPropagation();unlockAudio();setUiLang(c.dataset.lang);greet();showStep(2)});
+document.querySelectorAll('.choice[data-voice]').forEach(c=>c.onclick=e=>{
+  e.stopPropagation();unlockAudio();gender=c.dataset.voice;store.set('boltGender',gender);pickVoice();
+  const he=gender==='male';
+  speak(L(he?'Hi! Main aise bolunga.':'Hi! Main aise bolungi.',"Hi! This is how I sound."),true,uiLang==='en'?'':(he?'Hi! मैं ऐसे बोलूँगा।':'Hi! मैं ऐसे बोलूँगी।'));
+  fx('wave',2300);showStep(3);
+});
+document.querySelectorAll('.choice[data-pick]').forEach(c=>c.onclick=e=>{
   e.stopPropagation();unlockAudio();
   try{localStorage.setItem('boltIntroSeen','1')}catch(err){}
   $('welcome').hidden=true;introPlayed=true;
   setMode(c.dataset.pick);fx('wave',2400);
   const m=MODE_SAY[mode];if(m)speak(m[0],true,m[1]);
 });
+// Bolt's own picture on the welcome card (a copy of the robot)
+try{const cl=bot.querySelector('svg').cloneNode(true);cl.removeAttribute('aria-label');cl.querySelectorAll('#dots,#waves,#spark').forEach(n=>n.remove());cl.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));$('wbot').appendChild(cl)}catch(e){}
+document.querySelectorAll('#uiLangSeg .segb').forEach(b=>b.onclick=()=>{if(busy||b.dataset.ul===uiLang)return;setUiLang(b.dataset.ul);greet()});
 let seenIntro=false;try{seenIntro=!!localStorage.getItem('boltIntroSeen')}catch(e){}
-if(seenIntro){introPlayed=true;let lm=null;try{lm=localStorage.getItem('boltMode')}catch(e){}if(lm&&lm!==mode&&MODE_SAY[lm])setMode(lm)}
-else $('welcome').hidden=false;
+setUiLang(uiLang);
+if(seenIntro){introPlayed=true;let lm=null;try{lm=localStorage.getItem('boltMode')}catch(e){}if(lm&&lm!==mode&&MODE_SAY_HI[lm])setMode(lm)}
+else{$('welcome').hidden=false;showStep(1)}
 setTimeout(()=>fx('wave',2300),700);
 const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
 
 function isMobile(){return window.matchMedia('(max-width:760px)').matches}
-function setPlaceholder(){$('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?(isMobile()?'Hindi mein likho…':'Hindi mein likho… jaise: main wahan ja raha hoon'):(isMobile()?'Type in English…':'Type in English… (Hindi bhi chalega)')}
+function setPlaceholder(){$('input').placeholder=mode==='ask'?L('Kuch bhi poochho…','Ask anything…'):mode==='translate'?(isMobile()?L('Hindi mein likho…','Type in Hindi…'):L('Hindi mein likho… jaise: main wahan ja raha hoon','Type in Hindi… e.g. main wahan ja raha hoon')):L('Type in English…','Type in English…')}
 setPlaceholder();
 function srLang(){return mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
 // ---- Mode switch: translate / practice / ask
@@ -922,7 +986,9 @@ function syncPickers(){
   document.querySelectorAll('#levelSeg .segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===$('level').value)));
   document.querySelectorAll('#topicChips .tchip').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===$('topic').value)));
   const lv=document.querySelector('#levelSeg .segb[aria-checked=true]');
-  $('topicNow').textContent=$('topic').selectedOptions[0].textContent+' · '+(lv?lv.childNodes[0].textContent.replace(/^\S+\s/,''):'');
+  const tLabel=o=>uiLang==='en'?(TOPIC_EN[o.index]||o.textContent):o.textContent;
+  $('topicNow').textContent=tLabel($('topic').selectedOptions[0])+' · '+(uiLang==='en'?$('level').value:(lv?lv.childNodes[0].textContent.replace(/^\S+\s/,''):''));
+  document.querySelectorAll('#topicChips .tchip').forEach((b,i)=>b.textContent=tLabel($('topic').options[i]));
 }
 [...$('topic').options].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='tchip';b.dataset.v=o.value;b.setAttribute('role','radio');b.textContent=o.textContent;
   b.onclick=()=>{if(busy||$('topic').value===o.value)return;$('topic').value=o.value;syncPickers();$('topic').onchange()};$('topicChips').appendChild(b)});
