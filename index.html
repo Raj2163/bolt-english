@@ -710,7 +710,7 @@ async function send(text){
   if(document.activeElement!==input)showChatBottom();
   setState('thinking','Thinking…');
   let out;
-  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic});
+  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic,weak:(typeof diary!=='undefined'?diary:[]).slice(0,5).map(d=>({wrong:d.wrong,right:d.right}))});
   const once=async()=>{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),45000);
     try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctrl.signal});
       if(r.status===429)throw{code:'rate'};if(!r.ok)throw{code:'server',status:r.status};return await r.json()}
