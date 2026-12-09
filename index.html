@@ -236,6 +236,8 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .msg.ai{position:relative;padding-right:40px}
 .msg .say{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,113,227,.1);font-size:15px;cursor:pointer;line-height:30px;padding:0}
 .msg .say:active{transform:scale(.9)}
+.langpill{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 12px 6px;padding:6px 6px 6px 12px;background:#fff4e5;border:1px solid #ffd8a8;border-radius:999px;font-size:13px;color:#8a4b00;font-weight:600}
+.langpill button{border:0;background:#fff;color:#0071e3;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer;flex:none}
 .soundbar{display:flex;align-items:center;justify-content:center;gap:10px;animation:sbBlink 1s ease-in-out infinite!important}
 .sbbot{width:34px;height:34px;border-radius:10px;background:#fff;flex:none;animation:sbDance .9s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes sbBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,120,0,.65),0 6px 18px rgba(255,120,0,.35)}50%{opacity:.7;box-shadow:0 0 0 10px rgba(255,120,0,0),0 6px 18px rgba(255,120,0,.35)}}
@@ -452,6 +454,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
     <button type="button" class="soundbar" id="soundBar" hidden><img src="/icon-192.png" alt="" class="sbbot" width="34" height="34"><span data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</span></button>
     <p class="soundtip" id="soundTip" hidden data-en="No sound? Turn off the iPhone silent switch (side button) and turn the volume up, then tap 🔊 again.">Awaaz nahi aayi? iPhone ka silent button (side wala) band karo aur volume badhao, phir 🔊 dabao.</p>
     <div class="log" id="log" aria-live="polite"></div>
+    <div class="langpill" id="langPill" hidden><span data-en="🇮🇳 Bolt is explaining in Hindi">🇮🇳 Bolt Hindi mein samjha raha hai</span><button type="button" id="langBack" data-en="Back to English ↩">English par wapas ↩</button></div>
     <div class="starters" id="starters"></div>
     <p class="note" id="note"></p>
     <form class="bar" id="form">
@@ -629,7 +632,11 @@ function pickVoice(){
   }
   document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
-document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.onclick=()=>{unlockAudio();soundHelp(false);gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
+document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.onclick=()=>{unlockAudio();soundHelp(false);gender=b.dataset.g;store.set('boltGender',gender);pickVoice();voiceHello()});
+// Same voice as a normal chat reply: one Hindi sentence (no separate English "Hi!" in another voice)
+function voiceHello(){const he=gender==='male';
+  if(uiLang==='en')return speak("Hello! From now on I will talk to you in this voice.",true);
+  speak(he?"Namaste! Ab main isi awaaz mein aapse baat karunga.":"Namaste! Ab main isi awaaz mein aapse baat karungi.",true,he?"नमस्ते! अब मैं इसी आवाज़ में आपसे बात करूँगा।":"नमस्ते! अब मैं इसी आवाज़ में आपसे बात करूँगी।")}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
 $('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
@@ -717,15 +724,21 @@ function greet(){
   if(history.length===1&&log.querySelectorAll('.msg').length>2)requestAnimationFrame(()=>{log.scrollTop=0});
 }
 
+// Sticky reply language: once the learner asks for Hindi, Bolt keeps Hindi until they ask for English again.
+let replyLang='';try{replyLang=localStorage.getItem('boltReplyLang')||''}catch(e){}
+const WANT_HI=/(hindi|hindee|हिंदी|हिन्दी)\s*(me|mein|mai|main|mei|mien|mn|में|मे)?\s*(hi\s*)?(baat|bat|bolo|bol|batao|btao|bataiye|batayiye|samjhao|smjhao|samjhaiye|samjha|kaho|jawab|jwab|reply|answer|likho)\b|(हिंदी|हिन्दी)\s*(में|मे)?\s*(बात|बोलो|बताओ|समझाओ)|\bin hindi\b|hindi please|हिंदी में/i;
+const WANT_EN=/(english|inglish|इंग्लिश)\s*(me|mein|mai|main|mei|में|मे)?\s*(hi\s*)?(baat|bat|bolo|bol|kaho|jawab|jwab|reply|answer|karo|kro)\b|इंग्लिश\s*(में|मे)?\s*(बात|बोलो)|\b(speak|talk|reply|answer|chat)\s+(to me\s+)?(in\s+)?english\b|\bin english please\b|\bab english\b/i;
+function setReplyLang(l){replyLang=l;try{localStorage.setItem('boltReplyLang',l)}catch(e){}$('langPill').hidden=l!=='hi'}
 async function send(text){
   text=(text||'').trim().slice(0,500);if(!text||busy)return;
   busy=true;$('send').disabled=true;input.value='';autosize();$('starters').innerHTML='';
   if(window.speechSynthesis)speechSynthesis.cancel();
   add('me',text);history.push({role:'user',content:text});
+  if(WANT_EN.test(text))setReplyLang('en');else if(WANT_HI.test(text))setReplyLang('hi');
   if(document.activeElement!==input)showChatBottom();
   setState('thinking','Thinking…');
   let out;
-  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic,bolt:gender,weak:(typeof diary!=='undefined'?diary:[]).slice(0,5).map(d=>({wrong:d.wrong,right:d.right}))});
+  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic,bolt:gender,replyLang,weak:(typeof diary!=='undefined'?diary:[]).slice(0,5).map(d=>({wrong:d.wrong,right:d.right}))});
   const once=async()=>{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),45000);
     try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctrl.signal});
       if(r.status===429)throw{code:'rate'};if(!r.ok)throw{code:'server',status:r.status};return await r.json()}
@@ -970,7 +983,7 @@ document.querySelectorAll('.choice[data-lang]').forEach(c=>c.onclick=e=>{e.stopP
 document.querySelectorAll('.choice[data-voice]').forEach(c=>c.onclick=e=>{
   e.stopPropagation();unlockAudio();gender=c.dataset.voice;store.set('boltGender',gender);pickVoice();
   const he=gender==='male';
-  speak(L(he?'Hi! Main aise bolunga.':'Hi! Main aise bolungi.',"Hi! This is how I sound."),true,uiLang==='en'?'':(he?'Hi! मैं ऐसे बोलूँगा।':'Hi! मैं ऐसे बोलूँगी।'));
+  voiceHello();
   fx('wave',2300);showStep(3);
 });
 document.querySelectorAll('.choice[data-pick]').forEach(c=>c.onclick=e=>{
@@ -1025,6 +1038,9 @@ fitChat();
 // keep the newest message + typing box on screen after each message
 function showChatBottom(){if(!window.matchMedia('(max-width:760px)').matches)return;const r=chatEl.getBoundingClientRect();
   if(r.bottom>window.innerHeight+2||r.top<0)window.scrollTo({top:Math.max(0,window.scrollY+r.bottom-window.innerHeight+10),behavior:'smooth'})}
+
+$('langBack').onclick=()=>{setReplyLang('en');send(L('Ab English mein baat karo','Please talk in English now'))};
+$('langPill').hidden=replyLang!=='hi';
 
 // ---- Audio unlock (iPhone/Safari & some phones need one tap before any sound)
 let audioUnlocked=false,silentPending=false;
