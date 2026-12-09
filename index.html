@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bolt — Speak English with confidence</title>
-<meta name="description" content="Talk to Bolt, a friendly robot that helps you practise spoken English and gently corrects your mistakes.">
+<meta name="description" content="Bolt se English mein baat karo — bol kar ya likh kar. Har galti pyaar se theek hogi. Free, bina login.">
+<meta property="og:title" content="Bolt 🤖 — English bolna seekho, bina dar ke">
+<meta property="og:description" content="Ek dost jaisa robot jo aapse English mein baat karta hai aur har galti pyaar se theek karta hai. Free hai, login ki zaroorat nahi.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0071e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ac8fa'/%3E%3Cstop offset='1' stop-color='%230071e3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='20' width='36' height='26' rx='12' fill='%23111'/%3E%3Crect x='22' y='27' width='6' height='10' rx='3' fill='%237ee8ff'/%3E%3Crect x='36' y='27' width='6' height='10' rx='3' fill='%237ee8ff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -115,6 +120,24 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .chat header .who{flex:1}
 .newchat{flex:none}
 .bot{cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 4px}
+.stats b{display:block;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.stats span{font-size:11px;color:var(--sub);font-weight:500}
+.fixbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.fixbtns button{border:1px solid var(--fix-line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:32px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer}
+.pres{margin-top:6px;font-size:13px;font-weight:600}
+.pres.ok{color:var(--ok)}
+.diary{border-top:1px solid var(--line);padding-top:12px}
+.diary summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sub);list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:36px}
+.diary summary::-webkit-details-marker{display:none}
+.diary summary::after{content:"⌄";font-size:18px;transition:transform .2s}.diary[open] summary::after{transform:rotate(180deg)}
+.dlist{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto}
+.dlist li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.dlist li div{flex:1}.dlist s{color:var(--sub);font-size:13px}.dlist b{display:block;font-weight:600}
+.dlist button{flex:none;border:0;background:var(--soft);border-radius:50%;width:32px;height:32px;cursor:pointer}
+.dempty{color:var(--sub);font-size:13px;margin:8px 0 0}
+.dclear{margin-top:8px;border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px 0}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -167,6 +190,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 
 <main class="app">
   <section class="card stage" aria-label="Robot">
+    <div class="stats" aria-label="Aaj ki practice"><div><b id="stSaid">0</b><span>Aaj bole sentences</span></div><div><b id="stGood">0</b><span>Bilkul sahi ✓</span></div><div><b id="stRep">0</b><span>Dohraye 🎤</span></div></div>
     <div class="bot" id="bot">
     <svg viewBox="0 0 400 400" role="img" aria-label="Bolt the robot">
       <defs>
@@ -217,6 +241,12 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <option value="ordering food at a restaurant (Bolt is the waiter)">🍔 Khana order</option><option value="travel: airport, hotel and asking directions">✈️ Travel</option>
       <option value="introducing yourself and small talk">🙋 Apna intro</option><option value="a phone call to customer care (Bolt is the agent)">📞 Phone call</option>
       <option value="talking about your daily routine">⏰ Daily routine</option></select>
+    <details class="diary" id="diary">
+      <summary>📒 Meri galtiyon ki diary (<span id="dCount">0</span>)</summary>
+      <ul class="dlist" id="dList"></ul>
+      <p class="dempty" id="dEmpty">Abhi koi galti save nahi hui. Jab Bolt koi sentence theek karega, woh yahan aa jayega taaki aap baad mein dohra sakein.</p>
+      <button class="dclear" id="dClear" type="button" hidden>Diary saaf karo</button>
+    </details>
     <details class="settings">
       <summary>⚙️ Awaaz aur settings</summary>
       <div class="sbody">
@@ -251,28 +281,42 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 </main>
 
 <section class="feat" aria-label="Why Bolt">
-  <div><h3>Just talk.</h3><p>Speak with the mic or type. Bolt answers out loud and keeps the conversation going.</p></div>
-  <div><h3>Gentle corrections.</h3><p>Every mistake comes back as a better sentence, with a short tip you can understand.</p></div>
-  <div><h3>Real situations.</h3><p>Practise interviews, ordering food, travel and phone calls before they happen.</p></div>
+  <div><h3>🎤 Bas bolo.</h3><p>Ek baar mic dabao aur baat karte raho. Bolt sunta hai, jawab deta hai aur baat aage badhata hai.</p></div>
+  <div><h3>✍️ Pyaar se sudhaar.</h3><p>Har galti ka sahi sentence aur chhota sa tip milta hai. Phir use bol kar dohra bhi sakte ho.</p></div>
+  <div><h3>💼 Asli situations.</h3><p>Interview, khana order, travel, phone call — sab ki practice pehle se kar lo.</p></div>
 </section>
-<footer>Bolt works best in Chrome. Voice uses your browser's microphone and speaker.</footer>
+<footer>Bolt Chrome ya Edge mein sabse achha chalta hai. Aapki baatein kahin save nahi hoti — diary sirf aapke browser mein rehti hai.</footer>
 <script>
 {
 const $=id=>document.getElementById(id);
 const bot=$('bot'),log=$('log'),input=$('input'),statusEl=$('status'),statusText=$('statusText');
 let afterReply=()=>{};
 let history=[],busy=false,voiceOn=true,hinglish=true,micOn=false,dictBuf='',rec=null;
-const STARTERS=["Hi Bolt! How are you?","Can you help me practise for an interview?","Yesterday I go to market with my friend.","What should I say when I meet someone new?"];
+const STARTER_MAP={
+  "free chat":["Hi Bolt! How are you?","Yesterday I go to market with my friend.","mujhe English bolne mein dar lagta hai","What is your favourite food?"],
+  "a job interview (Bolt is the interviewer)":["I am ready for the interview.","My name is Rahul and I am fresher.","Mera experience 2 saal ka hai","Why should I join your company?"],
+  "ordering food at a restaurant (Bolt is the waiter)":["Can I see the menu please?","I want one paneer tikka.","Bill kitna hua?","Is this dish spicy?"],
+  "travel: airport, hotel and asking directions":["Where is the check-in counter?","I have booked a room in this hotel.","Station kaise jaun?","My flight is delayed."],
+  "introducing yourself and small talk":["Hello, my name is Priya.","I am from Delhi.","Main ek student hoon","What do you do?"],
+  "a phone call to customer care (Bolt is the agent)":["Hello, my internet is not working.","I want to cancel my order.","Mera refund abhi tak nahi aaya","Can you help me please?"],
+  "talking about your daily routine":["I wake up at 6 o'clock.","Daily I goes to office by bus.","Shaam ko main walk pe jaata hoon","What is your routine?"]
+};
 
 function setState(s,t){bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
 function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function addFix(corrected,tip,hindi){const d=document.createElement('div');d.className='fix';
+function addFix(corrected,tip,hindi,original){const d=document.createElement('div');d.className='fix';
   const h=document.createElement('b');h.textContent=hindi?'English mein aise bolo:':'Better way to say it:';const c=document.createElement('div');c.className='c';c.textContent=corrected;
-  d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}log.appendChild(d);log.scrollTop=log.scrollHeight}
-function addGood(){const d=document.createElement('div');d.className='good';d.textContent='✓ Perfect sentence!';log.appendChild(d)}
+  d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}
+  const bs=document.createElement('div');bs.className='fixbtns';
+  const b1=document.createElement('button');b1.type='button';b1.textContent='🔊 Suno';b1.onclick=()=>speak(corrected,true);bs.append(b1);
+  const res=document.createElement('div');res.className='pres';
+  if(window.SpeechRecognition||window.webkitSpeechRecognition){const b2=document.createElement('button');b2.type='button';b2.textContent='🎤 Ab aap bol kar dekho';b2.onclick=()=>practice(corrected,res);bs.append(b2)}
+  d.append(bs,res);log.appendChild(d);log.scrollTop=log.scrollHeight;
+  saveDiary(original||'',corrected,tip);bump('fixed')}
+function addGood(){const d=document.createElement('div');d.className='good';d.textContent='✓ Perfect sentence! Shabaash 🎉';log.appendChild(d);bump('good')}
 function addReplay(text,alt){const b=document.createElement('button');b.className='say';b.type='button';b.textContent='🔁 Hear again';b.onclick=()=>speak(text,true,alt);log.appendChild(b)}
 function renderStarters(){const s=$('starters');s.innerHTML='';if(history.length>1)return;
-  STARTERS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s.appendChild(b)})}
+  (STARTER_MAP[$('topic').value]||STARTER_MAP['free chat']).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s.appendChild(b)})}
 
 // Browser voice: picks the most natural voice available, speaks sentence by sentence
 let voice=null,hiVoice=null,voices=[],rate=1;
@@ -373,13 +417,14 @@ async function send(text){
     if(!r.ok)throw{code:'server'};
     out=await r.json();
   }catch(e){
-    add('ai',e&&e.code==='rate'?'Thoda ruko — too many messages. Try again in a minute.':'Oops, my circuits got confused. Please try again.');
+    add('ai',e&&e.code==='rate'?'Thoda ruko 🙏 — abhi bahut saare messages aa gaye. Ek minute baad phir bhejo.':'Oho, mere circuits thode uljh gaye 😅 Ek baar phir bhejo.');
     history.pop();setState('','Try again');busy=false;$('send').disabled=false;afterReply();return;
   }
   const spk=String(out.speak||'');const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
   const isHindi=/[\u0900-\u097F]/.test(text)||!/\b(the|is|am|are|i|you|my|a|to|and|it|we|he|she|was|do|can|what|how|hi|hello)\b/i.test(text);
-  if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
+  bump('said');
+  if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi,text);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply,spk);
   busy=false;$('send').disabled=false;
   await speak(reply,false,spk);
@@ -436,6 +481,56 @@ if(SR){
   };
   $('mic').onclick=toggle;$('bigMic').onclick=toggle;$('talk').hidden=false;
 }else{$('note').textContent='Bol kar baat karne ke liye website Chrome ya Edge mein kholiye. Abhi aap type kar sakte hain.'}
+
+
+// ---- Today's stats (only in this browser)
+const today=new Date().toLocaleDateString('en-CA');
+let st={d:today,said:0,good:0,rep:0,fixed:0};
+try{const o=JSON.parse(localStorage.getItem('boltStats')||'null');if(o&&o.d===today)st=Object.assign(st,o)}catch(e){}
+function showStats(){$('stSaid').textContent=st.said;$('stGood').textContent=st.good;$('stRep').textContent=st.rep}
+function bump(k){st[k]=(st[k]||0)+1;try{localStorage.setItem('boltStats',JSON.stringify(st))}catch(e){}showStats()}
+showStats();
+
+// ---- Mistakes diary
+let diary=[];try{diary=JSON.parse(localStorage.getItem('boltDiary')||'[]')}catch(e){diary=[]}
+function saveDiary(wrong,right,tip){
+  if(!right||diary.some(x=>x.right===right))return;
+  diary.unshift({wrong:wrong.slice(0,200),right:right.slice(0,200),tip:(tip||'').slice(0,200)});diary=diary.slice(0,50);
+  try{localStorage.setItem('boltDiary',JSON.stringify(diary))}catch(e){}renderDiary();
+}
+function renderDiary(){
+  const ul=$('dList');ul.innerHTML='';$('dCount').textContent=diary.length;
+  $('dEmpty').hidden=diary.length>0;$('dClear').hidden=!diary.length;
+  diary.forEach(x=>{const li=document.createElement('li');const dv=document.createElement('div');
+    if(x.wrong){const sw=document.createElement('s');sw.textContent=x.wrong;dv.append(sw)}
+    const b=document.createElement('b');b.textContent=x.right;dv.append(b);
+    const btn=document.createElement('button');btn.type='button';btn.title='Suno';btn.setAttribute('aria-label','Suno');btn.textContent='🔊';btn.onclick=()=>speak(x.right,true);
+    li.append(dv,btn);ul.append(li)});
+}
+$('dClear').onclick=()=>{diary=[];try{localStorage.removeItem('boltDiary')}catch(e){}renderDiary()};
+renderDiary();
+
+// ---- Repeat-after-me practice
+function words(t){return t.toLowerCase().replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean)}
+function similarity(target,said){const T=words(target),S=new Set(words(said));if(!T.length)return 0;return T.filter(w=>S.has(w)).length/T.length}
+let practising=false;
+function practice(target,res){
+  if(!SR||practising)return;
+  practising=true;const wasConvo=convo;
+  if(convo){convo=false;try{rec&&rec.abort()}catch(e){}listening=false}
+  if(window.speechSynthesis)speechSynthesis.cancel();
+  const r=new SR();r.lang='en-IN';r.interimResults=false;r.continuous=false;
+  res.className='pres';res.textContent='🎙️ Boliye: "'+target+'"';setState('listening','Ab yeh sentence boliye…');
+  let got=false;
+  r.onresult=e=>{got=true;const said=e.results[0][0].transcript;const sc=similarity(target,said);
+    if(sc>=0.8){res.className='pres ok';res.textContent='🎉 Shabaash! Bilkul sahi bola.';bump('rep')}
+    else if(sc>=0.5){res.className='pres';res.textContent='👍 Lagbhag sahi! Aapne kaha: "'+said+'". Ek baar aur try karo.'}
+    else{res.className='pres';res.textContent='🙂 Aapne kaha: "'+said+'". Pehle 🔊 Suno dabao, phir dobara bolo.'}};
+  r.onerror=e=>{if(e.error==='not-allowed'){res.textContent='Mic ki permission chahiye — address bar ke 🔒 se Allow karo.'}};
+  r.onend=()=>{practising=false;if(!got&&!res.textContent.startsWith('Mic'))res.textContent='Awaaz nahi aayi. 🎤 dabakar dobara try karo.';
+    setState('happy','Your turn — bolo!');if(wasConvo){convo=true;micUI(true);setTimeout(listen,400)}};
+  try{r.start()}catch(e){practising=false}
+}
 
 
 // Friendly level / topic pickers (drive the hidden selects)
