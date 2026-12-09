@@ -621,8 +621,18 @@ function pickVoice(){
   // Use the Hindi voice for Hinglish only if it matches the chosen gender. Otherwise (e.g. male chosen but phone has
   // only a female Hindi voice) the real male English voice reads the Hinglish in Roman letters, so Bolt sounds like a man.
   hiOk=!!hiVoice&&(effG(hiVoice)===gender||fakeGender);
+  let preferV=null;
+  if(gender==='male'){
+    // Best male Hindi possible: 1) a real male Hindi voice  2) an Indian-English male voice (Indian accent, e.g. Rishi)
+    // 3) otherwise the Hindi voice made deeper — correct Hindi pronunciation is better than a foreign accent.
+    const hiMale=hiAll.find(v=>genderOf(v)==='male');
+    const inMale=en.filter(v=>/en[-_]IN/i.test(v.lang)&&genderOf(v)==='male');
+    if(hiMale){hiVoice=hiMale;hiOk=true}
+    else if(inMale.length){hiOk=false;preferV=inMale[0]}
+    else hiOk=!!hiVoice;
+  }
   const saved=store.get('boltVoice_'+gender);
-  voice=list.find(v=>v.name===saved)||list[0]||null;
+  voice=list.find(v=>v.name===saved)||preferV||list[0]||null;
   const sel=$('voiceSel');
   if(en.length){
     sel.innerHTML='';
