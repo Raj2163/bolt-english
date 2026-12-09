@@ -614,7 +614,7 @@ function pickVoice(){
   }
   document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
-document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
+document.querySelectorAll('#genderSeg .segb,#voiceSw button').forEach(b=>b.onclick=()=>{unlockAudio();soundHelp(false);gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
 $('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
@@ -622,10 +622,12 @@ $('rateSel').onchange=e=>{rate=parseFloat(e.target.value);store.set('boltRate',S
 $('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true,"Hello! I'm Bolt. मैं आपकी English practice में मदद करूँगा।");
 function clean(t){return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim()}
 function chunks(t){return (t.match(/[^.!?।:\n]+[.!?।:]*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
+let speakId=0;
 async function speak(text,force,alt){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
   if(alt&&hiVoice&&/[\u0900-\u097F]/.test(alt))text=alt;
-  if((speechSynthesis.speaking||speechSynthesis.pending)&&!silentPending)speechSynthesis.cancel();
+  const mySpeak=++speakId;
+  if((speechSynthesis.speaking||speechSynthesis.pending)&&!silentPending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,180));if(mySpeak!==speakId)return}
   if(window.speechSynthesis.paused)speechSynthesis.resume();
   setState('talking','Speaking…');
   let started=false;const wd=setTimeout(()=>{if(!started&&!speechSynthesis.speaking){soundHelp(true);setState('happy',L('Awaaz ke liye 🔊 dabao','Tap 🔊 to hear'))}},2500);
@@ -639,9 +641,9 @@ async function speak(text,force,alt){
       if(hi)u.rate=rate*0.95;
       u.onstart=()=>{started=true;soundHelp(false)};u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
     });
-    if(!bot.className.includes('talking'))break;
+    if(!bot.className.includes('talking')||mySpeak!==speakId)break;
   }
-  clearTimeout(wd);setState('happy','Your turn — bolo!');
+  clearTimeout(wd);if(mySpeak===speakId)setState('happy','Your turn — bolo!');
 }
 
 const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMain aapki English bolne mein madad karta hoon. Main yeh sab kar sakta hoon:\n💬 Aapse English mein dost ki tarah baat karna\n✍️ Aapki har galti pyaar se theek karna, Hinglish tip ke saath\n🎤 Sahi sentence bol kar dohrane ki practice karwana\n🇮🇳 Hindi samajhna aur batana ki use English mein kaise bolein\n💼 Job interview, khana order, travel aur phone call ki practice\n📈 Aapka roz ka score, streak aur galtiyon ki diary rakhna\nGalti karne se bilkul mat ghabraiye!";
@@ -661,7 +663,8 @@ function greet(){
     COACH_TOPICS.forEach(([hi,en])=>{const b=document.createElement('button');b.type='button';b.textContent=L(hi,en);
       b.onclick=()=>{if(busy)return;coachTopic=en.replace(/^\S+\s/,'');$('topicNow').textContent='🏋️ '+L('Training · ','Training · ')+L(hi,en).replace(/^\S+\s/,'');send(L(hi,en))};box.appendChild(b)});
     log.appendChild(box);
-    setState('happy',L('Topic chuniye 👆','Pick a topic 👆'));$('topicNow').textContent=L('🏋️ Bolt sikhaye','🏋️ Bolt trains you');return;
+    COACH_TOPICS.forEach(([hi,en],k)=>{const c=document.createElement('button');c.type='button';c.textContent=L(hi,en);c.onclick=()=>box.children[k].click();s2.appendChild(c)});
+    setState('happy',L('Topic chuniye 👇','Pick a topic 👇'));$('topicNow').textContent=L('🏋️ Bolt sikhaye','🏋️ Bolt trains you');return;
   }
   if(mode==='translate'){
     const g=L("Hindi mein boliye ya likhiye — main bataunga ki use English mein kaise bolte hain. 🔁\nJaise: \"Main wahan ja raha hoon\" → \"I am going there.\"","Say anything in Hindi — I will tell you how to say it in English. 🔁\nExample: \"Main wahan ja raha hoon\" → \"I am going there.\"");
