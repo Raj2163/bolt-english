@@ -229,6 +229,8 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .steps div{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
 .steps b{display:block;margin-bottom:4px}
 @media(max-width:600px){.navbtn .lbl{display:none}.navbtn{padding:0 11px}}
+.soundbar{margin:10px 16px 0;min-height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff9f0a,#ff6b00);color:#fff;font-size:15px;font-weight:700;cursor:pointer;animation:pulse 1s infinite alternate;box-shadow:0 6px 18px rgba(255,120,0,.35)}
+@media(max-width:760px){.soundbar{margin:8px 10px 0;font-size:14px}}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -401,6 +403,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="segb" data-m="practice" role="radio" aria-checked="true">🎓 English practice<small>English bolo, sudhaar pao</small></button>
       <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
+    <button type="button" class="soundbar" id="soundBar" hidden>🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
     <p class="note" id="note"></p>
@@ -540,7 +543,8 @@ function chunks(t){return (t.match(/[^.!?।:\n]+[.!?।:]*/g)||[t]).map(x=>x.tr
 async function speak(text,force,alt){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
   if(alt&&hiVoice&&/[\u0900-\u097F]/.test(alt))text=alt;
-  speechSynthesis.cancel();
+  if((speechSynthesis.speaking||speechSynthesis.pending)&&!silentPending)speechSynthesis.cancel();
+  if(window.speechSynthesis.paused)speechSynthesis.resume();
   setState('talking','Speaking…');
   for(const part of chunks(clean(text))){
     await new Promise(r=>{
@@ -808,7 +812,7 @@ let introPlayed=false;
 function playIntro(){
   if(introPlayed)return;introPlayed=true;$('welcome').hidden=true;try{localStorage.setItem('boltIntroSeen','1')}catch(e){}
   const g=history.length?history[history.length-1].content:'';
-  fx('wave',2400);setTimeout(()=>speak(INTRO.replace(/[🤖💬✍️🎤🇮🇳💼📈]/gu,''),true,INTRO_SPEAK),300);
+  fx('wave',2400);unlockAudio();speak(INTRO.replace(/[🤖💬✍️🎤🇮🇳💼📈]/gu,''),true,INTRO_SPEAK);
 }
 $('wGo').onclick=e=>{e.stopPropagation();playIntro()};
 $('wSkip').onclick=e=>{e.stopPropagation();introPlayed=true;$('welcome').hidden=true;fx('wave',2300);try{localStorage.setItem('boltIntroSeen','1')}catch(e){}};
@@ -816,9 +820,9 @@ let seenIntro=false;try{seenIntro=!!localStorage.getItem('boltIntroSeen')}catch(
 if(seenIntro)introPlayed=true;else $('welcome').hidden=false;
 setTimeout(()=>fx('wave',2300),700);
 // first click/key anywhere also starts the intro (browsers allow sound only after a tap)
-const firstTouch=e=>{document.removeEventListener('pointerdown',firstTouch,true);document.removeEventListener('keydown',firstTouch,true);
-  if(e.target&&e.target.closest&&e.target.closest('#welcome,#mic,#bigMic,#input,#send,.starters,#authBtn'))return;playIntro()};
-document.addEventListener('pointerdown',firstTouch,true);document.addEventListener('keydown',firstTouch,true);
+const firstTouch=e=>{document.removeEventListener('click',firstTouch,true);document.removeEventListener('keydown',firstTouch,true);
+  if(e.target&&e.target.closest&&e.target.closest('#welcome,#mic,#bigMic,#input,#send,.starters,#authBtn,#soundBar'))return;playIntro()};
+document.addEventListener('click',firstTouch,true);document.addEventListener('keydown',firstTouch,true);
 const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
@@ -834,6 +838,22 @@ document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{
   setPlaceholder();
   greet();if(mode==='practice')syncPickers();
 });
+
+// ---- Audio unlock (iPhone/Safari & some phones need one tap before any sound)
+let audioUnlocked=false,silentPending=false;
+function unlockAudio(){
+  if(audioUnlocked||!window.speechSynthesis)return;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.rate=2;silentPending=true;u.onend=u.onerror=()=>{silentPending=false};speechSynthesis.speak(u)}catch(e){}
+  audioUnlocked=true;$('soundBar').hidden=true;
+}
+['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
+if(window.speechSynthesis)$('soundBar').hidden=false;
+$('soundBar').onclick=()=>{
+  unlockAudio();
+  if(!introPlayed){playIntro();return}
+  const last=[...log.querySelectorAll('.msg.ai')].pop();
+  if(last){const t=last.textContent;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)}
+};
 
 // ---- Share
 const SITE='https://bolt-english.vercel.app';
