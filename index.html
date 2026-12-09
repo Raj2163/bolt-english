@@ -244,7 +244,8 @@ function score(v){
   if(/siri|premium|enhanced/i.test(n))s+=40;             // Apple high quality voices
   if(/en-IN/i.test(v.lang))s+=25;                        // Indian English reads Hinglish best
   else if(/en-(GB|US|AU)/i.test(v.lang))s+=10;
-  if(/neerja|prabhat|aarav|ananya|rishi|veena|heera/i.test(n))s+=15;
+  if(/neerja|prabhat|aarav|ananya|rishi|veena/i.test(n))s+=15;
+  if(/microsoft/i.test(n)&&!/natural|online|neural/i.test(n))s-=30;   // old robotic Windows voices
   if(/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble/i.test(n))s-=100;
   return s;
 }
