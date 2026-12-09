@@ -221,8 +221,8 @@ const STARTERS=["Hi Bolt! How are you?","Can you help me practise for an intervi
 
 function setState(s,t){bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
 function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
-function addFix(corrected,tip){const d=document.createElement('div');d.className='fix';
-  const h=document.createElement('b');h.textContent='Better way to say it:';const c=document.createElement('div');c.className='c';c.textContent=corrected;
+function addFix(corrected,tip,hindi){const d=document.createElement('div');d.className='fix';
+  const h=document.createElement('b');h.textContent=hindi?'English mein aise bolo:':'Better way to say it:';const c=document.createElement('div');c.className='c';c.textContent=corrected;
   d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}log.appendChild(d);log.scrollTop=log.scrollHeight}
 function addGood(){const d=document.createElement('div');d.className='good';d.textContent='✓ Perfect sentence!';log.appendChild(d)}
 function addReplay(text){const b=document.createElement('button');b.className='say';b.type='button';b.textContent='🔁 Hear again';b.onclick=()=>speak(text,true);log.appendChild(b)}
@@ -231,12 +231,13 @@ function renderStarters(){const s=$('starters');s.innerHTML='';if(history.length
 
 // Browser voice (works on normal websites, best in Chrome/Edge)
 let voice=null;
-function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];voice=v.find(x=>/en-IN/i.test(x.lang))||v.find(x=>/Google.*English/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
+let hiVoice=null;
+function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];hiVoice=v.find(x=>/^hi/i.test(x.lang))||null;voice=v.find(x=>/en-IN/i.test(x.lang))||v.find(x=>/Google.*English/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 async function speak(text,force){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
   setState('talking','Speaking…');
-  await new Promise(r=>{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-IN';u.rate=.95;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,30000)});
+  await new Promise(r=>{const u=new SpeechSynthesisUtterance(text);const hi=/[\u0900-\u097F]/.test(text);const v=hi?(hiVoice||null):voice;if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');u.rate=.95;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,30000)});
   setState('happy','Your turn — bolo!');
 }
 
@@ -277,7 +278,8 @@ async function send(text){
   }
   const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
-  if(corr&&norm(corr)!==norm(text))addFix(corr,tip);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
+  const isHindi=/[\u0900-\u097F]/.test(text)||!/\b(the|is|am|are|i|you|my|a|to|and|it|we|he|she|was|do|can|what|how|hi|hello)\b/i.test(text);
+  if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply);
   busy=false;$('send').disabled=false;
   await speak(reply);
