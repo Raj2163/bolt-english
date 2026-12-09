@@ -2,7 +2,7 @@
 // Set GROQ_API_KEY in Vercel → Project → Settings → Environment Variables.
 // Model: set GROQ_MODEL to any chat model listed at https://console.groq.com/docs/models
 
-const MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const hits = new Map(); // simple per-IP limit (resets when the function restarts)
 
 export default async function handler(req, res) {
@@ -47,9 +47,9 @@ Return ONLY JSON: {"reply": "your spoken reply", "corrected": "the learner's lat
       },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 400,
+        max_tokens: 1200,
         temperature: 0.7,
-        response_format: { type: "json_object" },
+        reasoning_effort: "low",
         messages: [{ role: "system", content: system }, ...msgs],
       }),
     });
