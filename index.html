@@ -218,11 +218,21 @@ async function speak(text,force){
   setState('happy','Your turn — bolo!');
 }
 
+const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMera kaam hai aapse English mein baat karna, taaki aapki English roz thodi-thodi behtar ho. Galti karne se bilkul mat ghabraiye. Main har galti ko pyaar se theek karunga aur chhota sa tip bhi dunga.";
+const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Mic button dabaiye aur bolna shuru kijiye. Bolna khatam ho to dobara dabaiye, message chala jayega.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Awaaz band karni ho to \"Bolt speaks\" dabaiye.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Upar se apna Level aur Topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
+let introShown=false;
 function greet(){
   const topic=$('topic').selectedOptions[0].textContent;
-  const g=topic==='Free chat'?"Hello! I'm Bolt, your English practice buddy. Don't worry about mistakes — I'll help you. So, tell me, how was your day?"
-    :`Hello! I'm Bolt. Let's practise "${topic}" together. Don't worry about mistakes — I'll help you. Are you ready to start?`;
-  history=[{role:'assistant',content:g}];log.innerHTML='';add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
+  const g=topic==='Free chat'?"So, let's start! Tell me, how was your day?"
+    :`Let's practise "${topic}" together. Are you ready to start?`;
+  history=[{role:'assistant',content:g}];log.innerHTML='';
+  if(!introShown){
+    add('ai',INTRO);add('ai',HOWTO);
+    const b=document.createElement('button');b.className='say';b.type='button';b.textContent='▶ Bolt ka intro suno';
+    b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true);log.appendChild(b);
+    introShown=true;
+  }else{add('ai',"Naya chat shuru! 👋")}
+  add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
 }
 
 async function send(text){
