@@ -269,6 +269,35 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .feat p{margin:0;color:var(--sub);font-size:15px}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:22px}.chat{position:static}.hero p{display:none}.bot{max-width:170px}.stage{padding:18px 16px}}
+@media(max-width:760px){
+  .hero,.feat{display:none}
+  .nav .in{height:48px}
+  .app{margin:8px auto 0;padding:0 10px 28px;gap:10px;grid-template-columns:96px minmax(0,1fr);
+    grid-template-areas:"stats stats" "bot talk" "bot status" "chat chat" "lvl lvl" "top top" "diary diary" "set set"}
+  .stage{display:contents}
+  .stage>.stats{grid-area:stats}
+  .bot{grid-area:bot;width:96px;max-width:96px;align-self:center}
+  .talk{grid-area:talk;flex-direction:row;justify-content:flex-start;gap:10px;margin:0;align-self:end}
+  .talk small{display:none}
+  .hint{font-size:12.5px;padding:8px 11px;border-radius:12px;order:2;flex:1;text-align:left}
+  .hint::after{left:-5px;top:50%;bottom:auto;transform:translateY(-50%) rotate(45deg)}
+  .bigmic{width:60px;height:60px;flex:none}.bigmic svg{width:26px;height:26px}
+  .status{grid-area:status;align-self:start;justify-self:start;font-size:12.5px;padding:5px 11px}
+  .chat{grid-area:chat;height:calc(100dvh - 64px);min-height:440px;border-radius:22px;position:static}
+  #grpLevel{grid-area:lvl}#grpTopic{grid-area:top}.diary{grid-area:diary}.settings{grid-area:set}
+  #grpLevel,#grpTopic,.diary,.settings{background:var(--surface);border-radius:20px;padding:14px;box-shadow:var(--shadow);border-top:0}
+  .stats{gap:6px}.stats div{padding:6px 4px;border-radius:12px}.stats b{font-size:17px}.stats span{font-size:10.5px;white-space:nowrap}
+  .chat header{padding:10px 14px;gap:10px}.av{width:30px;height:30px}.av::before,.av::after{top:11px;width:5px;height:7px}.av::before{left:8px}.av::after{right:8px}
+  .chat header b{font-size:15px}.chat header span{font-size:12px}
+  .modebar{padding:8px 10px 0}.modebar .segb{font-size:12px;min-height:38px}.modebar .segb small{display:none}
+  .log{padding:12px 12px;gap:8px}.msg{font-size:15px;max-width:88%;padding:9px 13px}.fix{max-width:92%}
+  .starters{padding:2px 12px 8px}.starters button{font-size:13px;padding:7px 12px}
+  .bar{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}.bar textarea{padding:10px 14px}
+  .round{width:42px;height:42px}
+  .note{padding:0 12px 6px}
+  .seg.three .segb{font-size:13px}
+  footer{padding:8px 16px 24px}
+}
 </style>
 </head>
 <body>
@@ -321,7 +350,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="bigmic" id="bigMic" aria-label="Bolt se baat shuru karo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2z"/></svg></button>
       <small id="talkSub">Ek baar dabao, phir bas bolte raho</small>
     </div>
-    <div class="group">
+    <div class="group" id="grpLevel">
       <div class="glabel">1. Aapki English kaisi hai?</div>
       <div class="seg three" id="levelSeg" role="radiogroup" aria-label="Level">
         <button type="button" class="segb" data-v="Beginner" role="radio">🌱 Shuruaat<small>Beginner</small></button>
@@ -329,7 +358,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
         <button type="button" class="segb" data-v="Advanced" role="radio">🌳 Achhi hai<small>Advanced</small></button>
       </div>
     </div>
-    <div class="group">
+    <div class="group" id="grpTopic">
       <div class="glabel">2. Kis baare mein practice karni hai?</div>
       <div class="topics" id="topicChips" role="radiogroup" aria-label="Topic"></div>
     </div>
@@ -340,7 +369,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <option value="introducing yourself and small talk">🙋 Apna intro</option><option value="a phone call to customer care (Bolt is the agent)">📞 Phone call</option>
       <option value="talking about your daily routine">⏰ Daily routine</option></select>
     <details class="diary" id="diary">
-      <summary>📒 Meri galtiyon ki diary (<span id="dCount">0</span>)</summary>
+      <summary><span>📒 Meri galtiyon ki diary (<span id="dCount">0</span>)</span></summary>
       <ul class="dlist" id="dList"></ul>
       <p class="dempty" id="dEmpty">Abhi koi galti save nahi hui. Jab Bolt koi sentence theek karega, woh yahan aa jayega taaki aap baad mein dohra sakein.</p>
       <button class="dclear" id="dClear" type="button" hidden>Diary saaf karo</button>
@@ -578,6 +607,7 @@ async function send(text){
   busy=true;$('send').disabled=true;input.value='';autosize();$('starters').innerHTML='';
   if(window.speechSynthesis)speechSynthesis.cancel();
   add('me',text);history.push({role:'user',content:text});
+  if(window.matchMedia('(max-width:760px)').matches){const c=document.querySelector('.chat'),r=c.getBoundingClientRect();if(r.top>window.innerHeight*.5||r.bottom<80)c.scrollIntoView({behavior:'smooth',block:'end'})}
   setState('thinking','Thinking…');
   let out;
   try{
@@ -632,7 +662,8 @@ function listen(){
 }
 function micUI(on){
   $('mic').classList.toggle('on',on);$('bigMic').classList.toggle('on',on);$('hint').classList.toggle('on',on);
-  $('hint').textContent=on?'Main sun raha hoon… boliye 🎙️':'Mujhse baat karne ke liye yahan click karo 👇';
+  const m=window.matchMedia('(max-width:760px)').matches;
+  $('hint').textContent=on?'Main sun raha hoon… boliye 🎙️':(m?'👈 Dabao aur baat karo':'Mujhse baat karne ke liye yahan click karo 👇');
   $('talkSub').textContent=on?'Baat band karni ho to dobara dabao':'Ek baar dabao, phir bas bolte raho';
   $('bigMic').setAttribute('aria-label',on?'Baat band karo':'Bolt se baat shuru karo');
 }
@@ -792,12 +823,15 @@ const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
 
+const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+function setPlaceholder(){$('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?(isMobile()?'Hindi mein likho…':'Hindi mein likho… jaise: main wahan ja raha hoon'):(isMobile()?'Type in English…':'Type in English… (Hindi bhi chalega)')}
+setPlaceholder();
 function srLang(){return mode==='translate'?'hi-IN':mode==='ask'?(askLang==='en'?'en-IN':'hi-IN'):'en-IN'}
 // ---- Mode switch: translate / practice / ask
 document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{
   if(busy||mode===b.dataset.m)return;mode=b.dataset.m;
   document.querySelectorAll('#modeSeg .segb').forEach(x=>x.setAttribute('aria-checked',String(x.dataset.m===mode)));
-  $('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?'Hindi mein likho… jaise: main wahan ja raha hoon':'Type in English…';
+  setPlaceholder();
   greet();if(mode==='practice')syncPickers();
 });
 
@@ -851,6 +885,7 @@ syncPickers();
 $('bot').onclick=()=>{if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();setState('happy','Your turn — bolo!');afterReply()}};
 $('bot').title='Bolt ko chup karane ke liye click karo';
 
+if(typeof micUI==='function'&&SR)micUI(false);
 greet();
 }
 </script>
