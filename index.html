@@ -103,7 +103,7 @@ button,select,input,textarea{font:inherit;color:inherit}
 .chat{background:var(--panel);border:3px solid var(--ink);border-radius:28px;display:flex;flex-direction:column;height:min(84vh,780px);box-shadow:8px 8px 0 var(--ink);overflow:hidden}
 .log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
 .msg{max-width:86%;padding:12px 16px;border-radius:20px;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.bot{background:light-dark(#e3f7f4,#163b37);border:2px solid var(--teal);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.ai{background:light-dark(#e3f7f4,#163b37);border:2px solid var(--teal);border-bottom-left-radius:6px;align-self:flex-start}
 .msg.me{background:var(--me);color:var(--meink);border-bottom-right-radius:6px;align-self:flex-end}
 .fix{align-self:flex-end;max-width:86%;border:2px dashed var(--coral);border-radius:16px;padding:10px 14px;font-size:15px;background:light-dark(#fff0ec,#3a2320)}
 .fix b{color:var(--coral)}.fix .c{font-weight:700;font-size:16px;margin:2px 0}
@@ -163,7 +163,7 @@ function greet(){
   const topic=$('topic').selectedOptions[0].textContent;
   const g=topic==='Free chat'?"Hello! I'm Bolt, your English practice buddy. Don't worry about mistakes — I'll help you. So, tell me, how was your day?"
     :`Hello! I'm Bolt. Let's practise "${topic}" together. Don't worry about mistakes — I'll help you. Are you ready to start?`;
-  history=[{role:'assistant',content:g}];log.innerHTML='';add('bot',g);renderStarters();setState('happy','Your turn — bolo!');
+  history=[{role:'assistant',content:g}];log.innerHTML='';add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
 }
 
 async function send(text){
@@ -180,13 +180,13 @@ async function send(text){
     if(!r.ok)throw{code:'server'};
     out=await r.json();
   }catch(e){
-    add('bot',e&&e.code==='rate'?'Thoda ruko — too many messages. Try again in a minute.':'Oops, my circuits got confused. Please try again.');
+    add('ai',e&&e.code==='rate'?'Thoda ruko — too many messages. Try again in a minute.':'Oops, my circuits got confused. Please try again.');
     history.pop();setState('','Try again');busy=false;$('send').disabled=false;return;
   }
   const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
   if(corr&&norm(corr)!==norm(text))addFix(corr,tip);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
-  history.push({role:'assistant',content:reply});add('bot',reply);addReplay(reply);
+  history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply);
   busy=false;$('send').disabled=false;
   await speak(reply);
 }
