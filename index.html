@@ -190,6 +190,11 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
       <button class="chip" id="newBtn" aria-pressed="false">New chat</button>
     </div>
+    <div class="opts" id="voiceOpts" hidden>
+      <label class="field"><span>Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
+      <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85">Dheere</option><option value="1" selected>Normal</option><option value="1.15">Tez</option></select></label>
+    </div>
+    <button class="chip" id="testVoice" type="button" hidden>🔊 Awaaz test karo</button>
   </section>
 
   <section class="card chat" aria-label="Conversation">
@@ -229,15 +234,56 @@ function addReplay(text){const b=document.createElement('button');b.className='s
 function renderStarters(){const s=$('starters');s.innerHTML='';if(history.length>1)return;
   STARTERS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s.appendChild(b)})}
 
-// Browser voice (works on normal websites, best in Chrome/Edge)
-let voice=null;
-let hiVoice=null;
-function pickVoice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[];hiVoice=v.find(x=>/^hi/i.test(x.lang))||null;voice=v.find(x=>/en-IN/i.test(x.lang))||v.find(x=>/Google.*English/i.test(x.name))||v.find(x=>/^en/i.test(x.lang))||null}
-if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+// Browser voice: picks the most natural voice available, speaks sentence by sentence
+let voice=null,hiVoice=null,voices=[],rate=1;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function score(v){
+  let n=v.name,s=0;
+  if(/natural|neural|online/i.test(n))s+=50;            // Edge / Windows neural voices
+  if(/google/i.test(n))s+=30;                            // Chrome's Google voices
+  if(/siri|premium|enhanced/i.test(n))s+=40;             // Apple high quality voices
+  if(/en-IN/i.test(v.lang))s+=25;                        // Indian English reads Hinglish best
+  else if(/en-(GB|US|AU)/i.test(v.lang))s+=10;
+  if(/neerja|prabhat|aarav|ananya|rishi|veena|heera/i.test(n))s+=15;
+  if(/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|wobble/i.test(n))s-=100;
+  return s;
+}
+function pickVoice(){
+  if(!window.speechSynthesis)return;
+  voices=speechSynthesis.getVoices();
+  const en=voices.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
+  hiVoice=voices.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null;
+  const saved=store.get('boltVoice');
+  voice=en.find(v=>v.name===saved)||en[0]||null;
+  const sel=$('voiceSel');
+  if(en.length){
+    sel.innerHTML='';
+    en.slice(0,12).forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name.replace(/Microsoft |Google /,'').replace(/ - .*$/,'').replace(/\s*\(.*\)/,'')+' · '+v.lang.replace('en-','');sel.appendChild(o)});
+    if(voice)sel.value=voice.name;
+    $('voiceOpts').hidden=false;$('testVoice').hidden=false;
+  }
+}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
+rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
+$('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice',voice.name);speak("Hi! This is how I sound now. Kaisi lagi meri awaaz?",true)};
+$('rateSel').onchange=e=>{rate=parseFloat(e.target.value);store.set('boltRate',String(rate));speak("Is this speed better for you?",true)};
+$('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true);
+function clean(t){return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim()}
+function chunks(t){return (t.match(/[^.!?।\n]+[.!?।]*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
 async function speak(text,force){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
+  speechSynthesis.cancel();
   setState('talking','Speaking…');
-  await new Promise(r=>{const u=new SpeechSynthesisUtterance(text);const hi=/[\u0900-\u097F]/.test(text);const v=hi?(hiVoice||null):voice;if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');u.rate=.95;u.onend=r;u.onerror=r;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(r,30000)});
+  for(const part of chunks(clean(text))){
+    await new Promise(r=>{
+      const u=new SpeechSynthesisUtterance(part);
+      const hi=/[ऀ-ॿ]/.test(part);const v=hi?(hiVoice||voice):voice;
+      if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');
+      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);u.pitch=1.05;
+      u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
+    });
+    if(!bot.className.includes('talking'))break;
+  }
   setState('happy','Your turn — bolo!');
 }
 
