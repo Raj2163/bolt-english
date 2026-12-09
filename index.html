@@ -310,9 +310,9 @@ function pickVoice(){
     if(voice)sel.value=voice.name;
     $('voiceOpts').hidden=false;$('testVoice').hidden=false;
   }
-  document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
+  document.querySelectorAll('#genderSeg .segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
-document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
+document.querySelectorAll('#genderSeg .segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
 $('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
