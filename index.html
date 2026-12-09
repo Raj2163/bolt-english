@@ -3,134 +3,193 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bolt English Robot</title>
-<meta name="claude:search" content="A friendly cartoon robot named Bolt that you talk to in English, by voice or by typing, to practise speaking. It replies out loud, keeps the conversation going with questions, and gently corrects your sentences with short tips in Hinglish or English. Pick a level and a situation such as a job interview, ordering food or travel. Like a spoken-English tutor or a language-exchange chatbot.">
+<title>Bolt — Speak English with confidence</title>
+<meta name="description" content="Talk to Bolt, a friendly robot that helps you practise spoken English and gently corrects your mistakes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, encouraging, playful — a patient friend, never a strict teacher
-   IDEA: a toy robot on a bright study desk that talks back
-   PICTURE: big round robot whose mouth moves when it speaks, eyes blink, antenna glows while thinking
-   COLOUR and TYPE: sunflower yellow field, white/teal robot, ink #1d1a12, coral accent; Baloo 2 + Nunito
-   LAYOUT: robot + controls left, chat right; stacks robot, chat, input on phones */
-:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1b1910);--panel:light-dark(#fffdf4,#26231a);--ink:light-dark(#1d1a12,#f6efd9);--soft:light-dark(#6b6141,#b9ae8c);--teal:#13a89e;--coral:#ff5d4a;--line:light-dark(#eadfb8,#3b372a);--me:light-dark(#1d1a12,#ffd23f);--meink:light-dark(#fffdf4,#1b1910)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{
+  --bg:#fbfbfd;--surface:#ffffff;--soft:#f5f5f7;--ink:#1d1d1f;--sub:#6e6e73;--line:#d2d2d7;
+  --blue:#0071e3;--blue-ink:#fff;--me:#0071e3;--me-ink:#fff;--ai:#f2f2f7;--ai-ink:#1d1d1f;
+  --fix:#fff8ec;--fix-line:#f5c26b;--fix-ink:#8a5300;--ok:#1d8a3a;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.08);
+  --glass:rgba(251,251,253,.72);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#000;--surface:#161617;--soft:#1d1d1f;--ink:#f5f5f7;--sub:#a1a1a6;--line:#38383d;
+  --blue:#2997ff;--me:#0a84ff;--ai:#2c2c2e;--ai-ink:#f5f5f7;
+  --fix:#2a2214;--fix-line:#7a5a1e;--fix-ink:#ffcf7a;--ok:#30d158;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 40px rgba(0,0,0,.5);--glass:rgba(0,0,0,.7)}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
-button,select,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);background:var(--glass);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}
+.nav .in{max-width:1100px;margin:0 auto;height:52px;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:19px;letter-spacing:-.02em}
+.brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(145deg,#5ac8fa,#0071e3);display:grid;place-items:center}
+.brand i::after{content:"";width:10px;height:4px;border-radius:2px;background:#fff;box-shadow:0 -5px 0 -1px #fff}
+.nav small{color:var(--sub);font-size:13px}
+
+/* hero */
+.hero{text-align:center;padding:56px 22px 8px}
+.hero h1{font-size:clamp(40px,6.4vw,72px);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0 auto;max-width:14ch;text-wrap:balance}
+.hero h1 span{background:linear-gradient(90deg,#0071e3,#5ac8fa 60%,#34c759);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--sub);font-size:clamp(19px,2.2vw,24px);line-height:1.35;margin:16px auto 0;max-width:32ch;font-weight:500}
+
+/* app */
+.app{max-width:1100px;margin:40px auto 0;padding:0 22px 80px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch}
+.card{background:var(--surface);border-radius:28px;box-shadow:var(--shadow)}
+.stage{padding:28px 24px 24px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,var(--surface),var(--soft))}
+.bot{position:relative;aspect-ratio:1/1;width:100%;max-width:320px;margin:0 auto}
+.bot svg{width:100%;height:100%;display:block;overflow:visible}
+.status{align-self:center;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--soft);font-size:14px;font-weight:500;color:var(--sub)}
+.status i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.status.think i{background:#ff9f0a;animation:pulse .8s infinite alternate}
+.status.talk i{background:var(--blue);animation:pulse .4s infinite alternate}
+.status.listen i{background:#ff375f;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.25}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:12px;font-weight:600;color:var(--sub);text-transform:none}
+.select{appearance:none;-webkit-appearance:none;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;padding:0 36px 0 14px;font-size:16px;font-weight:500;color:var(--ink);width:100%;cursor:pointer}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.toggles{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:hover{border-color:var(--sub)}
+
+/* robot motion */
+.float{animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+#eyes{animation:blink 5s infinite;transform-origin:200px 178px}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+#mouth{transform-origin:200px 222px;transition:transform .2s}
+.talking #mouth{animation:talk .2s infinite alternate}
+@keyframes talk{from{transform:scaleX(.6) scaleY(.6)}to{transform:scaleX(1.1) scaleY(2.2)}}
+#bulb{transition:opacity .3s}
+.thinking #bulb{animation:pulse .6s infinite alternate}
+.thinking #pupils{animation:look 1.6s ease-in-out infinite}
+@keyframes look{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.listening #ears rect{animation:pulse .5s infinite alternate}
+#cheeks{opacity:0;transition:opacity .4s}.happy #cheeks{opacity:.55}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:min(78vh,720px);overflow:hidden}
+.chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.chat header b{font-weight:600;font-size:17px}
+.chat header span{color:var(--sub);font-size:13px;display:block}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(145deg,#5ac8fa,#0071e3);flex:none;position:relative}
+.av::before,.av::after{content:"";position:absolute;top:14px;width:6px;height:8px;border-radius:3px;background:#fff}.av::before{left:10px}.av::after{right:10px}
+.log{flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.msg{max-width:80%;padding:10px 15px;border-radius:20px;font-size:16px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.msg.ai{background:var(--ai);color:var(--ai-ink);align-self:flex-start;border-bottom-left-radius:6px}
+.msg.me{background:var(--me);color:var(--me-ink);align-self:flex-end;border-bottom-right-radius:6px}
+.fix{align-self:flex-end;max-width:80%;background:var(--fix);border:1px solid var(--fix-line);border-radius:16px;padding:11px 14px;font-size:14px;color:var(--fix-ink);animation:in .25s ease-out}
+.fix b{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fix .c{font-weight:600;font-size:16px;color:var(--ink);margin:3px 0 4px}
+.good{align-self:flex-end;font-size:13px;font-weight:600;color:var(--ok)}
+.say{align-self:flex-start;font-size:13px;color:var(--blue);font-weight:500;background:none;border:0;cursor:pointer;padding:2px 4px;min-height:28px}
+.say:hover{text-decoration:underline}
+.starters{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 12px}
+.starters button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;font-weight:500;color:var(--blue);transition:background .2s}
+.starters button:hover{background:var(--soft)}
+.note{font-size:13px;color:var(--sub);padding:0 22px 8px;margin:0}
+.bar{display:flex;gap:10px;padding:12px 14px 14px;align-items:flex-end;border-top:1px solid var(--line)}
+.bar textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:22px;padding:11px 16px;font-size:16px;background:var(--soft);min-height:44px;max-height:140px;line-height:1.35}
+.bar textarea:focus{outline:none;border-color:var(--blue);background:var(--surface)}
+.round{flex:none;width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.round:active{transform:scale(.94)}
+.round svg{width:20px;height:20px}
+#mic{background:var(--soft);color:var(--ink)}
+#mic.on{background:#ff375f;color:#fff;animation:pulse .7s infinite alternate}
+#send{background:var(--blue);color:#fff}
+.round:disabled{opacity:.35;cursor:not-allowed}
+
+/* features */
+.feat{max-width:1100px;margin:0 auto;padding:0 22px 72px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.feat div{background:var(--soft);border-radius:22px;padding:26px 24px}
+.feat h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.feat p{margin:0;color:var(--sub);font-size:15px}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:36px}}
 </style>
 </head>
 <body>
-<style>
-.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,40px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(16px,3vw,36px);align-items:start}
-.stage{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
-.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-.title h1{font-size:clamp(32px,4.2vw,48px);text-wrap:balance}
-.title p{margin:0;color:var(--soft);font-weight:600}
-.bot{position:relative;aspect-ratio:1/1;max-height:min(52vh,460px);margin:0 auto;width:100%}
-.bot svg{width:100%;height:100%;display:block;overflow:visible}
-.status{align-self:center;background:var(--panel);border:2px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center}
-.status i{width:10px;height:10px;border-radius:50%;background:var(--teal)}
-.status.think i{background:#f5a400;animation:pulse .8s infinite alternate}
-.status.talk i{background:var(--coral);animation:pulse .4s infinite alternate}
-.status.listen i{background:#e0245e;animation:pulse .5s infinite alternate}
-@keyframes pulse{to{opacity:.25}}
-.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.opts label{display:flex;flex-direction:column;font-size:13px;font-weight:700;color:var(--soft);gap:4px}
-.opts select{height:44px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);padding:0 10px;font-size:16px;font-weight:600;color:var(--ink)}
-.toggles{display:flex;gap:8px;flex-wrap:wrap}
-.chip{min-height:44px;border-radius:999px;border:2px solid var(--ink);background:transparent;padding:0 16px;font-weight:700;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-/* robot animation */
-#eyes{animation:blink 4.5s infinite;transform-origin:200px 168px}
-@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
-#mouth{transform-origin:200px 236px;transition:transform .15s}
-.talking #mouth{animation:talk .22s infinite alternate}
-@keyframes talk{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
-#bulb{transition:fill .3s}
-.thinking #bulb{animation:glow .7s infinite alternate}
-@keyframes glow{from{fill:#ffe680}to{fill:#ff5d4a}}
-.thinking #pupils{animation:look 1.6s infinite}
-@keyframes look{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
-.listening #ears circle{animation:pulse .5s infinite alternate}
-.bob{animation:bob 3s ease-in-out infinite}
-@keyframes bob{50%{transform:translateY(-8px)}}
-.happy #cheeks{opacity:1}
-#cheeks{opacity:.35;transition:opacity .4s}
-</style>
-<main class="wrap">
-<section class="stage" aria-label="Robot">
-  <div class="title"><h1>Hi, I'm Bolt!</h1><p>Bolo English, bina dar ke.</p></div>
-  <div class="bot" id="bot">
-  <svg viewBox="0 0 400 400" role="img" aria-label="Bolt the robot">
-    <ellipse cx="200" cy="384" rx="120" ry="12" fill="#000" opacity=".14"/>
-    <g class="bob">
-      <line x1="200" y1="60" x2="200" y2="96" stroke="#1d1a12" stroke-width="8" stroke-linecap="round"/>
-      <circle id="bulb" cx="200" cy="52" r="16" fill="#ffe680" stroke="#1d1a12" stroke-width="6"/>
-      <g id="ears"><rect x="50" y="150" width="34" height="74" rx="14" fill="#13a89e" stroke="#1d1a12" stroke-width="6"/><rect x="316" y="150" width="34" height="74" rx="14" fill="#13a89e" stroke="#1d1a12" stroke-width="6"/><circle cx="67" cy="187" r="7" fill="#ff5d4a"/><circle cx="333" cy="187" r="7" fill="#ff5d4a"/></g>
-      <rect x="78" y="96" width="244" height="200" rx="64" fill="#fffdf4" stroke="#1d1a12" stroke-width="7"/>
-      <path d="M96 150 Q100 110 150 106 L250 106" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/>
-      <rect x="108" y="128" width="184" height="138" rx="44" fill="#1d1a12"/>
-      <g id="eyes"><circle cx="160" cy="170" r="22" fill="#5ff0e2"/><circle cx="240" cy="170" r="22" fill="#5ff0e2"/>
-        <g id="pupils"><circle cx="164" cy="172" r="9" fill="#1d1a12"/><circle cx="244" cy="172" r="9" fill="#1d1a12"/><circle cx="168" cy="166" r="4" fill="#fff"/><circle cx="248" cy="166" r="4" fill="#fff"/></g></g>
-      <g id="cheeks"><ellipse cx="132" cy="212" rx="12" ry="7" fill="#ff5d4a"/><ellipse cx="268" cy="212" rx="12" ry="7" fill="#ff5d4a"/></g>
-      <path id="mouth" d="M172 226 Q200 254 228 226 Z" fill="#ff5d4a" stroke="#5ff0e2" stroke-width="4" stroke-linejoin="round"/>
-      <rect x="128" y="296" width="144" height="74" rx="26" fill="#13a89e" stroke="#1d1a12" stroke-width="7"/>
-      <rect x="166" y="314" width="68" height="34" rx="10" fill="#fffdf4" stroke="#1d1a12" stroke-width="5"/>
-      <circle cx="184" cy="331" r="6" fill="#ff5d4a"/><circle cx="200" cy="331" r="6" fill="#ffd23f"/><circle cx="216" cy="331" r="6" fill="#5ff0e2"/>
-    </g>
-  </svg>
-  </div>
-  <div class="status" id="status" role="status"><i></i><span id="statusText">Connecting…</span></div>
-  <div class="opts">
-    <label for="level">My level<select id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
-    <label for="topic">Let's practise<select id="topic">
-      <option value="free chat">Free chat</option><option value="a job interview (Bolt is the interviewer)">Job interview</option>
-      <option value="ordering food at a restaurant (Bolt is the waiter)">Ordering food</option><option value="travel: airport, hotel and asking directions">Travel</option>
-      <option value="introducing yourself and small talk">Introduce yourself</option><option value="a phone call to customer care (Bolt is the agent)">Phone call</option>
-      <option value="talking about your daily routine">Daily routine</option></select></label>
-  </div>
-  <div class="toggles">
-    <button class="chip" id="voiceBtn" aria-pressed="true">🔊 Bolt speaks</button>
-    <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
-    <button class="chip" id="newBtn" aria-pressed="false">New chat</button>
-  </div>
+<nav class="nav"><div class="in"><div class="brand"><i></i>Bolt</div><small>English practice, made human.</small></div></nav>
+
+<section class="hero">
+  <h1>Speak English. <span>Fearlessly.</span></h1>
+  <p>Talk with Bolt like a friend. It listens, replies, and gently fixes every mistake.</p>
 </section>
-<style>
-.chat{background:var(--panel);border:3px solid var(--ink);border-radius:28px;display:flex;flex-direction:column;height:min(84vh,780px);box-shadow:8px 8px 0 var(--ink);overflow:hidden}
-.log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
-.msg{max-width:86%;padding:12px 16px;border-radius:20px;font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg.ai{background:light-dark(#e3f7f4,#163b37);border:2px solid var(--teal);border-bottom-left-radius:6px;align-self:flex-start}
-.msg.me{background:var(--me);color:var(--meink);border-bottom-right-radius:6px;align-self:flex-end}
-.fix{align-self:flex-end;max-width:86%;border:2px dashed var(--coral);border-radius:16px;padding:10px 14px;font-size:15px;background:light-dark(#fff0ec,#3a2320)}
-.fix b{color:var(--coral)}.fix .c{font-weight:700;font-size:16px;margin:2px 0}
-.good{align-self:flex-end;font-size:14px;font-weight:700;color:var(--teal)}
-.say{font-size:13px;color:var(--soft);font-weight:700;background:none;border:0;cursor:pointer;padding:4px 0;min-height:32px;text-align:left}
-.starters{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 10px}
-.starters button{border:2px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:15px;font-weight:600}
-.bar{display:flex;gap:10px;padding:14px;border-top:3px solid var(--ink);align-items:flex-end;background:light-dark(#fff7d6,#211e16)}
-.bar textarea{flex:1;resize:none;border:2px solid var(--ink);border-radius:18px;padding:11px 14px;font-size:16px;background:var(--panel);min-height:48px;max-height:140px}
-.round{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;display:grid;place-items:center;font-size:20px;font-weight:800}
-#mic{background:var(--coral);color:#fff}#mic.on{background:#e0245e;animation:pulse .6s infinite alternate}
-#send{background:var(--teal);color:#fff}
-.round:disabled{opacity:.4;cursor:not-allowed}
-.note{font-size:13px;color:var(--soft);padding:0 20px 10px;margin:0}
-@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.stage{position:static}.bot{max-height:300px}.chat{height:72vh;box-shadow:5px 5px 0 var(--ink)}.title{justify-content:center;text-align:center}}
-</style>
-<section class="chat" aria-label="Conversation">
-  <div class="log" id="log" aria-live="polite"></div>
-  <div class="starters" id="starters"></div>
-  <p class="note" id="note"></p>
-  <form class="bar" id="form">
-    <button type="button" class="round" id="mic" title="Speak" aria-label="Speak" hidden>🎤</button>
-    <textarea id="input" rows="1" placeholder="Type in English… (Hindi bhi chalega, Bolt help karega)" aria-label="Your message"></textarea>
-    <button type="submit" class="round" id="send" aria-label="Send">➤</button>
-  </form>
-</section>
+
+<main class="app">
+  <section class="card stage" aria-label="Robot">
+    <div class="bot" id="bot">
+    <svg viewBox="0 0 400 400" role="img" aria-label="Bolt the robot">
+      <defs>
+        <linearGradient id="shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e4e4ea"/></linearGradient>
+        <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2c34"/><stop offset="1" stop-color="#0b0b10"/></linearGradient>
+        <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee8ff"/><stop offset="1" stop-color="#2f9bff"/></linearGradient>
+        <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f7"/><stop offset="1" stop-color="#d9d9e0"/></linearGradient>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <ellipse cx="200" cy="378" rx="96" ry="10" fill="#000" opacity=".10" filter="url(#soft)"/>
+      <g class="float">
+        <line x1="200" y1="72" x2="200" y2="98" stroke="#c7c7cc" stroke-width="5" stroke-linecap="round"/>
+        <circle id="bulb" cx="200" cy="64" r="10" fill="url(#glow)"/>
+        <g id="ears"><rect x="64" y="160" width="20" height="56" rx="10" fill="#d1d1d6"/><rect x="316" y="160" width="20" height="56" rx="10" fill="#d1d1d6"/></g>
+        <rect x="80" y="96" width="240" height="190" rx="78" fill="url(#shell)" stroke="#e5e5ea" stroke-width="1.5"/>
+        <path d="M118 128 Q150 108 220 108" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>
+        <rect x="108" y="132" width="184" height="124" rx="56" fill="url(#visor)"/>
+        <g id="eyes"><rect x="146" y="158" width="30" height="40" rx="15" fill="url(#glow)"/><rect x="224" y="158" width="30" height="40" rx="15" fill="url(#glow)"/>
+          <g id="pupils"><circle cx="165" cy="170" r="5" fill="#fff" opacity=".85"/><circle cx="243" cy="170" r="5" fill="#fff" opacity=".85"/></g></g>
+        <g id="cheeks"><ellipse cx="132" cy="212" rx="10" ry="5" fill="#ff6b8a"/><ellipse cx="268" cy="212" rx="10" ry="5" fill="#ff6b8a"/></g>
+        <rect id="mouth" x="182" y="218" width="36" height="8" rx="4" fill="url(#glow)"/>
+        <rect x="138" y="292" width="124" height="70" rx="30" fill="url(#body)" stroke="#e5e5ea" stroke-width="1.5"/>
+        <circle cx="200" cy="327" r="9" fill="url(#glow)"/>
+      </g>
+    </svg>
+    </div>
+    <div class="status" id="status" role="status"><i></i><span id="statusText">Getting ready…</span></div>
+    <div class="opts">
+      <label class="field"><span>Level</span><select class="select" id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
+      <label class="field"><span>Practise</span><select class="select" id="topic">
+        <option value="free chat">Free chat</option><option value="a job interview (Bolt is the interviewer)">Job interview</option>
+        <option value="ordering food at a restaurant (Bolt is the waiter)">Ordering food</option><option value="travel: airport, hotel and asking directions">Travel</option>
+        <option value="introducing yourself and small talk">Introduce yourself</option><option value="a phone call to customer care (Bolt is the agent)">Phone call</option>
+        <option value="talking about your daily routine">Daily routine</option></select></label>
+    </div>
+    <div class="toggles">
+      <button class="chip" id="voiceBtn" aria-pressed="true">🔊 Bolt speaks</button>
+      <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
+      <button class="chip" id="newBtn" aria-pressed="false">New chat</button>
+    </div>
+  </section>
+
+  <section class="card chat" aria-label="Conversation">
+    <header><div class="av" aria-hidden="true"></div><div><b>Bolt</b><span>Your English practice partner</span></div></header>
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="starters" id="starters"></div>
+    <p class="note" id="note"></p>
+    <form class="bar" id="form">
+      <button type="button" class="round" id="mic" title="Speak" aria-label="Speak" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2z"/></svg></button>
+      <textarea id="input" rows="1" placeholder="Message Bolt in English… (Hindi bhi chalega)" aria-label="Your message"></textarea>
+      <button type="submit" class="round" id="send" aria-label="Send"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z" transform="rotate(-90 12 12)"/></svg></button>
+    </form>
+  </section>
 </main>
+
+<section class="feat" aria-label="Why Bolt">
+  <div><h3>Just talk.</h3><p>Speak with the mic or type. Bolt answers out loud and keeps the conversation going.</p></div>
+  <div><h3>Gentle corrections.</h3><p>Every mistake comes back as a better sentence, with a short tip you can understand.</p></div>
+  <div><h3>Real situations.</h3><p>Practise interviews, ordering food, travel and phone calls before they happen.</p></div>
+</section>
+<footer>Bolt works best in Chrome. Voice uses your browser's microphone and speaker.</footer>
 <script>
 {
 const $=id=>document.getElementById(id);
