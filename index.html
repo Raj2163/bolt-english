@@ -36,13 +36,13 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .nav small{color:var(--sub);font-size:13px}
 
 /* hero */
-.hero{text-align:center;padding:56px 22px 8px}
-.hero h1{font-size:clamp(40px,6.4vw,72px);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0 auto;max-width:14ch;text-wrap:balance}
+.hero{text-align:center;padding:36px 22px 0}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0 auto;max-width:14ch;text-wrap:balance}
 .hero h1 span{background:linear-gradient(90deg,#0071e3,#5ac8fa 60%,#34c759);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--sub);font-size:clamp(19px,2.2vw,24px);line-height:1.35;margin:16px auto 0;max-width:32ch;font-weight:500}
+.hero p{color:var(--sub);font-size:clamp(17px,1.8vw,20px);line-height:1.35;margin:10px auto 0;max-width:32ch;font-weight:500}
 
 /* app */
-.app{max-width:1100px;margin:40px auto 0;padding:0 22px 80px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch}
+.app{max-width:1100px;margin:28px auto 0;padding:0 22px 80px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:stretch}
 .card{background:var(--surface);border-radius:28px;box-shadow:var(--shadow)}
 .stage{padding:28px 24px 24px;display:flex;flex-direction:column;gap:18px;background:linear-gradient(180deg,var(--surface),var(--soft))}
 .bot{position:relative;aspect-ratio:1/1;width:100%;max-width:270px;margin:0 auto}
@@ -96,6 +96,25 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:3px;gap:3px}
 .segb{border:0;background:transparent;border-radius:10px;min-height:40px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;transition:background .2s,color .2s,box-shadow .2s}
 .segb[aria-checked=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+
+.group{display:flex;flex-direction:column;gap:8px}
+.glabel{font-size:14px;font-weight:600;color:var(--ink)}
+.seg.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.segb small{display:block;font-size:11px;font-weight:500;color:var(--sub);margin-top:1px}
+.seg.three .segb{padding:6px 4px;line-height:1.25}
+.topics{display:flex;flex-wrap:wrap;gap:8px}
+.tchip{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:0 14px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.tchip:hover{border-color:var(--sub)}
+.tchip[aria-checked=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.settings{border-top:1px solid var(--line);padding-top:12px}
+.settings summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--sub);list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:"⌄";font-size:18px;transition:transform .2s}
+.settings[open] summary::after{transform:rotate(180deg)}
+.sbody{display:flex;flex-direction:column;gap:12px;padding-top:10px}
+.chat header .who{flex:1}
+.newchat{flex:none}
+.bot{cursor:pointer}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(78vh,720px);overflow:hidden}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -135,7 +154,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .feat h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.02em}
 .feat p{margin:0;color:var(--sub);font-size:15px}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:36px}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:22px}.hero p{display:none}.bot{max-width:170px}.stage{padding:18px 16px}}
 </style>
 </head>
 <body>
@@ -143,7 +162,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 
 <section class="hero">
   <h1>Speak English. <span>Fearlessly.</span></h1>
-  <p>Talk with Bolt like a friend. It listens, replies, and gently fixes every mistake.</p>
+  <p>Bolt se dost ki tarah baat karo. Woh sunta hai, jawab deta hai, aur har galti pyaar se theek karta hai.</p>
 </section>
 
 <main class="app">
@@ -180,32 +199,46 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="bigmic" id="bigMic" aria-label="Bolt se baat shuru karo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12h-2z"/></svg></button>
       <small id="talkSub">Ek baar dabao, phir bas bolte raho</small>
     </div>
-    <div class="opts">
-      <label class="field"><span>Level</span><select class="select" id="level"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select></label>
-      <label class="field"><span>Practise</span><select class="select" id="topic">
-        <option value="free chat">Free chat</option><option value="a job interview (Bolt is the interviewer)">Job interview</option>
-        <option value="ordering food at a restaurant (Bolt is the waiter)">Ordering food</option><option value="travel: airport, hotel and asking directions">Travel</option>
-        <option value="introducing yourself and small talk">Introduce yourself</option><option value="a phone call to customer care (Bolt is the agent)">Phone call</option>
-        <option value="talking about your daily routine">Daily routine</option></select></label>
+    <div class="group">
+      <div class="glabel">1. Aapki English kaisi hai?</div>
+      <div class="seg three" id="levelSeg" role="radiogroup" aria-label="Level">
+        <button type="button" class="segb" data-v="Beginner" role="radio">🌱 Shuruaat<small>Beginner</small></button>
+        <button type="button" class="segb" data-v="Intermediate" role="radio">🌿 Thodi aati hai<small>Intermediate</small></button>
+        <button type="button" class="segb" data-v="Advanced" role="radio">🌳 Achhi hai<small>Advanced</small></button>
+      </div>
     </div>
-    <div class="toggles">
-      <button class="chip" id="voiceBtn" aria-pressed="true">🔊 Bolt speaks</button>
-      <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
-      <button class="chip" id="newBtn" aria-pressed="false">New chat</button>
+    <div class="group">
+      <div class="glabel">2. Kis baare mein practice karni hai?</div>
+      <div class="topics" id="topicChips" role="radiogroup" aria-label="Topic"></div>
     </div>
-    <div class="seg" id="genderSeg" role="radiogroup" aria-label="Awaaz">
-      <button type="button" class="segb" data-g="female" role="radio">👩 Ladki ki awaaz</button>
-      <button type="button" class="segb" data-g="male" role="radio">👨 Ladke ki awaaz</button>
-    </div>
-    <div class="opts" id="voiceOpts" hidden>
-      <label class="field"><span>Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
-      <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85">Dheere</option><option value="1" selected>Normal</option><option value="1.15">Tez</option></select></label>
-    </div>
-    <button class="chip" id="testVoice" type="button" hidden>🔊 Awaaz test karo</button>
+    <select id="level" hidden><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>
+    <select id="topic" hidden>
+      <option value="free chat">💬 Kuch bhi baat</option><option value="a job interview (Bolt is the interviewer)">💼 Job interview</option>
+      <option value="ordering food at a restaurant (Bolt is the waiter)">🍔 Khana order</option><option value="travel: airport, hotel and asking directions">✈️ Travel</option>
+      <option value="introducing yourself and small talk">🙋 Apna intro</option><option value="a phone call to customer care (Bolt is the agent)">📞 Phone call</option>
+      <option value="talking about your daily routine">⏰ Daily routine</option></select>
+    <details class="settings">
+      <summary>⚙️ Awaaz aur settings</summary>
+      <div class="sbody">
+        <div class="toggles">
+          <button class="chip" id="voiceBtn" aria-pressed="true">🔊 Bolt speaks</button>
+          <button class="chip" id="hindiBtn" aria-pressed="true">Tips in Hinglish</button>
+        </div>
+        <div class="seg" id="genderSeg" role="radiogroup" aria-label="Awaaz">
+          <button type="button" class="segb" data-g="female" role="radio">👩 Ladki ki awaaz</button>
+          <button type="button" class="segb" data-g="male" role="radio">👨 Ladke ki awaaz</button>
+        </div>
+        <div class="opts" id="voiceOpts" hidden>
+          <label class="field"><span>Bolt ki awaaz</span><select class="select" id="voiceSel"></select></label>
+          <label class="field"><span>Speed</span><select class="select" id="rateSel"><option value="0.85">Dheere</option><option value="1" selected>Normal</option><option value="1.15">Tez</option></select></label>
+        </div>
+        <button class="chip" id="testVoice" type="button" hidden>🔊 Awaaz test karo</button>
+      </div>
+    </details>
   </section>
 
   <section class="card chat" aria-label="Conversation">
-    <header><div class="av" aria-hidden="true"></div><div><b>Bolt</b><span>Your English practice partner</span></div></header>
+    <header><div class="av" aria-hidden="true"></div><div class="who"><b>Bolt</b><span id="topicNow">💬 Kuch bhi baat · Thodi aati hai</span></div><button class="chip newchat" id="newBtn" type="button" title="Nayi baat shuru karo">↻ Naya chat</button></header>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
     <p class="note" id="note"></p>
@@ -308,12 +341,12 @@ async function speak(text,force,alt){
 }
 
 const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMera kaam hai aapse English mein baat karna, taaki aapki English roz thodi-thodi behtar ho. Galti karne se bilkul mat ghabraiye. Main har galti ko pyaar se theek karunga aur chhota sa tip bhi dunga.";
-const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Sirf ek baar mic button dabaiye, phir bas boliye. Aap rukenge to main jawab dunga aur phir se sunne lagunga. Baat band karni ho to 🎤 dobara dabaiye.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Awaaz band karni ho to \"Bolt speaks\" dabaiye.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Upar se apna Level aur Topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
+const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Sirf ek baar mic button dabaiye, phir bas boliye. Aap rukenge to main jawab dunga aur phir se sunne lagunga. Baat band karni ho to 🎤 dobara dabaiye.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Mujhe beech mein chup karana ho to robot par click kijiye. Awaaz, speed aur ladka/ladki ki awaaz ⚙️ Settings mein badal sakte hain.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Robot ke neeche apna level aur topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
 const INTRO_SPEAK="नमस्ते! मैं Bolt हूँ, आपका English practice दोस्त। मेरा काम है आपसे English में बात करना, ताकि आपकी English रोज़ थोड़ी-थोड़ी बेहतर हो। ग़लती करने से बिल्कुल मत घबराइए। मैं हर ग़लती को प्यार से ठीक करूँगा और छोटा सा tip भी दूँगा।";
 let introShown=false;
 function greet(){
-  const topic=$('topic').selectedOptions[0].textContent;
-  const g=topic==='Free chat'?"So, let's start! Tell me, how was your day?"
+  const topic=$('topic').selectedOptions[0].textContent.replace(/^\S+\s/,'');
+  const g=$('topic').value==='free chat'?"So, let's start! Tell me, how was your day?"
     :`Let's practise "${topic}" together. Are you ready to start?`;
   history=[{role:'assistant',content:g}];log.innerHTML='';
   if(!introShown){
@@ -403,6 +436,23 @@ if(SR){
   };
   $('mic').onclick=toggle;$('bigMic').onclick=toggle;$('talk').hidden=false;
 }else{$('note').textContent='Bol kar baat karne ke liye website Chrome ya Edge mein kholiye. Abhi aap type kar sakte hain.'}
+
+
+// Friendly level / topic pickers (drive the hidden selects)
+function syncPickers(){
+  document.querySelectorAll('#levelSeg .segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===$('level').value)));
+  document.querySelectorAll('#topicChips .tchip').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===$('topic').value)));
+  const lv=document.querySelector('#levelSeg .segb[aria-checked=true]');
+  $('topicNow').textContent=$('topic').selectedOptions[0].textContent+' · '+(lv?lv.childNodes[0].textContent.replace(/^\S+\s/,''):'');
+}
+[...$('topic').options].forEach(o=>{const b=document.createElement('button');b.type='button';b.className='tchip';b.dataset.v=o.value;b.setAttribute('role','radio');b.textContent=o.textContent;
+  b.onclick=()=>{if(busy||$('topic').value===o.value)return;$('topic').value=o.value;syncPickers();$('topic').onchange()};$('topicChips').appendChild(b)});
+document.querySelectorAll('#levelSeg .segb').forEach(b=>b.onclick=()=>{if(busy||$('level').value===b.dataset.v)return;$('level').value=b.dataset.v;try{localStorage.setItem('boltLevel',b.dataset.v)}catch(e){}syncPickers();$('level').onchange()});
+try{const lv=localStorage.getItem('boltLevel');if(lv)$('level').value=lv}catch(e){}
+syncPickers();
+// Tap the robot to stop it talking
+$('bot').onclick=()=>{if(window.speechSynthesis&&speechSynthesis.speaking){speechSynthesis.cancel();setState('happy','Your turn — bolo!');afterReply()}};
+$('bot').title='Bolt ko chup karane ke liye click karo';
 
 greet();
 }
