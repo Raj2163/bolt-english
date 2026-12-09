@@ -116,7 +116,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .newchat{flex:none}
 .bot{cursor:pointer}
 /* chat */
-.chat{display:flex;flex-direction:column;height:min(78vh,720px);overflow:hidden}
+.chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
 .chat header b{font-weight:600;font-size:17px}
 .chat header span{color:var(--sub);font-size:13px;display:block}
@@ -154,7 +154,7 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .feat h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.02em}
 .feat p{margin:0;color:var(--sub);font-size:15px}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
-@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:22px}.hero p{display:none}.bot{max-width:170px}.stage{padding:18px 16px}}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.bot{max-width:220px}.chat{height:74vh}.feat{grid-template-columns:minmax(0,1fr)}.hero{padding-top:22px}.chat{position:static}.hero p{display:none}.bot{max-width:170px}.stage{padding:18px 16px}}
 </style>
 </head>
 <body>
