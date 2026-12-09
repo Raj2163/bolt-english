@@ -229,6 +229,11 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .steps div{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
 .steps b{display:block;margin-bottom:4px}
 @media(max-width:600px){.navbtn .lbl{display:none}.navbtn{padding:0 11px}}
+.msg.ai{position:relative;padding-right:40px}
+.msg .say{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,113,227,.1);font-size:15px;cursor:pointer;line-height:30px;padding:0}
+.msg .say:active{transform:scale(.9)}
+.soundbar.calm{animation:none;background:rgba(0,113,227,.1);color:#0071e3;box-shadow:none;min-height:38px;font-size:14px}
+.soundtip{margin:6px 16px 0;font-size:13px;color:#b25000;background:#fff4e5;border-radius:10px;padding:8px 10px}
 .soundbar{margin:10px 16px 0;min-height:46px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff9f0a,#ff6b00);color:#fff;font-size:15px;font-weight:700;cursor:pointer;animation:pulse 1s infinite alternate;box-shadow:0 6px 18px rgba(255,120,0,.35)}
 @media(max-width:760px){.soundbar{margin:8px 10px 0;font-size:14px}}
 .choices{display:flex;flex-direction:column;gap:10px;text-align:left}
@@ -429,6 +434,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false" data-en="🔍 Ask anything<small>Like Google</small>">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
     <button type="button" class="soundbar" id="soundBar" hidden data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
+    <p class="soundtip" id="soundTip" hidden data-en="No sound? Turn off the iPhone silent switch (side button) and turn the volume up, then tap 🔊 again.">Awaaz nahi aayi? iPhone ka silent button (side wala) band karo aur volume badhao, phir 🔊 dabao.</p>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
     <p class="note" id="note"></p>
@@ -541,7 +547,10 @@ const STARTER_MAP={
 };
 
 function setState(s,t){t=tr(t);bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
-function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;d.dataset.t=text;
+  if(cls==='ai'&&window.speechSynthesis){const b=document.createElement('button');b.type='button';b.className='say';b.setAttribute('aria-label','Suno');b.textContent='🔊';
+    b.onclick=e=>{e.stopPropagation();unlockAudio();const t=d.dataset.t;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)};d.appendChild(b)}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function addFix(corrected,tip,hindi,original){const d=document.createElement('div');d.className='fix';
   const h=document.createElement('b');h.textContent=tr(hindi?'English mein aise bolo:':'Better way to say it:');const c=document.createElement('div');c.className='c';c.textContent=corrected;
   d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}
@@ -608,6 +617,7 @@ async function speak(text,force,alt){
   if((speechSynthesis.speaking||speechSynthesis.pending)&&!silentPending)speechSynthesis.cancel();
   if(window.speechSynthesis.paused)speechSynthesis.resume();
   setState('talking','Speaking…');
+  let started=false;const wd=setTimeout(()=>{if(!started&&!speechSynthesis.speaking){soundHelp(true);setState('happy',L('Awaaz ke liye 🔊 dabao','Tap 🔊 to hear'))}},2500);
   for(const part of chunks(clean(text))){
     await new Promise(r=>{
       const u=new SpeechSynthesisUtterance(part);
@@ -616,11 +626,11 @@ async function speak(text,force,alt){
       u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);const fake=hi&&v===hiVoice?genderOf(hiVoice)!==gender&&genderOf(hiVoice)!=='?':fakeGender;
       u.pitch=fake?(gender==='male'?0.7:1.35):(gender==='male'?0.95:1.05);
       if(hi)u.rate=rate*0.95;
-      u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
+      u.onstart=()=>{started=true;soundHelp(false)};u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
     });
     if(!bot.className.includes('talking'))break;
   }
-  setState('happy','Your turn — bolo!');
+  clearTimeout(wd);setState('happy','Your turn — bolo!');
 }
 
 const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMain aapki English bolne mein madad karta hoon. Main yeh sab kar sakta hoon:\n💬 Aapse English mein dost ki tarah baat karna\n✍️ Aapki har galti pyaar se theek karna, Hinglish tip ke saath\n🎤 Sahi sentence bol kar dohrane ki practice karwana\n🇮🇳 Hindi samajhna aur batana ki use English mein kaise bolein\n💼 Job interview, khana order, travel aur phone call ki practice\n📈 Aapka roz ka score, streak aur galtiyon ki diary rakhna\nGalti karne se bilkul mat ghabraiye!";
@@ -968,15 +978,16 @@ let audioUnlocked=false,silentPending=false;
 function unlockAudio(){
   if(audioUnlocked||!window.speechSynthesis)return;
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.rate=2;silentPending=true;u.onend=u.onerror=()=>{silentPending=false};speechSynthesis.speak(u)}catch(e){}
-  audioUnlocked=true;$('soundBar').hidden=true;
+  audioUnlocked=true;
 }
 ['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlockAudio,{capture:true,passive:true}));
 if(window.speechSynthesis)$('soundBar').hidden=false;
+function soundHelp(on){const b=$('soundBar');b.classList.toggle('calm',!on);$('soundTip').hidden=!on}
 $('soundBar').onclick=()=>{
-  unlockAudio();
+  unlockAudio();soundHelp(false);if(speechSynthesis.paused)speechSynthesis.resume();
   if(!introPlayed){playIntro();return}
   const last=[...log.querySelectorAll('.msg.ai')].pop();
-  if(last){const t=last.textContent;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)}
+  if(last){const t=last.dataset.t||last.textContent;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)}
 };
 
 // ---- Share
