@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   list.push(now);
   hits.set(ip, list);
 
-  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true } = req.body || {};
+  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true, mode = "practice" } = req.body || {};
   const levels = ["Beginner", "Intermediate", "Advanced"];
   const lvl = levels.includes(level) ? level : "Intermediate";
   const safeTopic = String(topic).slice(0, 120);
@@ -26,6 +26,16 @@ export default async function handler(req, res) {
     .filter((m) => m.content);
   while (msgs.length && msgs[0].role !== "user") msgs.shift(); // API needs a user turn first
   if (!msgs.length || msgs[msgs.length - 1].role !== "user") return res.status(400).json({ error: "No message" });
+
+  const askSystem = `You are Bolt, a friendly, smart robot assistant on an Indian English-learning website. Right now the user is in "Ask anything" mode: answer whatever they ask, like a helpful, knowledgeable friend.
+Rules:
+- Answer in the SAME language and script the user used: English -> English; Hinglish (Hindi in Roman letters) -> Hinglish; Hindi in Devanagari -> Hindi in Devanagari.
+- Be correct and clear. Keep answers short and easy to listen to: usually 2-6 sentences; use a short numbered list only when steps are needed. No markdown symbols like ** or #.
+- If you are not sure or the question needs live/current information (news, prices, scores, today's weather), say honestly that you may not have the latest information.
+- Be suitable for all ages. Politely refuse anything harmful, adult, or dangerous. For medical, legal or money questions give general information and suggest asking a professional.
+- Never call or use any tools or functions. Do NOT correct the user's grammar in this mode.
+- "speak" field: the same reply, but every Hindi/Hinglish word written in Devanagari so a Hindi voice can read it; English words stay in English letters. If the reply is fully English, "speak" equals the reply.
+Return ONLY JSON: {"reply": "your answer", "speak": "same answer for the voice", "corrected": "", "tip": ""}`;
 
   const system = `You are Bolt, a warm, cheerful robot who helps Indian learners improve their spoken English through conversation.
 Learner level: ${lvl}. Practice situation: ${safeTopic}.
@@ -45,6 +55,7 @@ Rules:
 - Keep the conversation friendly and suitable for all ages; politely steer away from unrelated or inappropriate topics.
 - "speak" field: the SAME text as "reply", but rewrite every Hindi/Hinglish word in Devanagari script so a Hindi voice can read it, and keep English words and English sentences in English letters. Put a colon before any English sentence you want them to repeat. Example: reply "Bahut badhiya! Ise English mein aise bolo: I want to learn English." -> speak "बहुत बढ़िया! इसे English में ऐसे बोलो: I want to learn English." If the reply is fully English, "speak" is exactly the reply.
 Return ONLY JSON: {"reply": "your spoken reply, in the language rules above", "speak": "same reply for the voice, Hindi words in Devanagari", "corrected": "ALWAYS in English: the learner's latest message rewritten correctly and naturally in English (translate if they used Hindi), or empty string if it was already perfect English", "tip": "short explanation of the main mistake, or empty string"}`;
+  const systemPrompt = mode === "ask" ? askSystem : system;
 
   try {
     const models = [MODEL, "openai/gpt-oss-20b"];
@@ -61,7 +72,7 @@ Return ONLY JSON: {"reply": "your spoken reply, in the language rules above", "s
           max_tokens: 1200,
           temperature: 0.7,
           reasoning_effort: "low",
-          messages: [{ role: "system", content: system }, ...msgs],
+          messages: [{ role: "system", content: systemPrompt }, ...msgs],
         }),
       });
       lastStatus = r.status;
