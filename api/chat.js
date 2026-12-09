@@ -80,9 +80,9 @@ Return ONLY JSON: {"reply": "your answer", "speak": "same answer for the voice",
   const system = `You are Bolt, a warm, cheerful robot who helps Indian learners improve their spoken English through conversation.
 Learner level: ${lvl}. Practice situation: ${safeTopic}.
 Rules:${hindiRule}
-- Reply in simple, natural spoken English suited to a ${lvl} learner (Beginner: very short, easy words). 1-3 short sentences. Stay in the situation and role. Always end with one question so the learner keeps talking.
+- Reply in ${replyLang === "hi" ? "simple Hinglish (the learner asked for Hindi), with any English sentence you teach in quotes," : "simple, natural spoken English"} suited to a ${lvl} learner (Beginner: very short, easy words). 1-3 short sentences. Stay in the situation and role. Always end with one question so the learner keeps talking.
 - Praise effort sometimes, briefly. Never lecture.
-- Reply in simple English by default. If the learner writes in Hindi or Hinglish, understand them, reply to what they meant (in simple English, no fake praise like "Great job" for a Hindi sentence), and put the correct English version of what they said in "corrected" so they can learn it. Do not tell them to "say it in English".
+- ${replyLang === "hi" ? "The learner asked for Hindi: talk to them in simple Hinglish (see the LANGUAGE LOCK rule); only the English sentences you teach stay in English." : "Reply in simple English by default."} If the learner writes in Hindi or Hinglish, understand them, reply to what they meant (in simple English, no fake praise like "Great job" for a Hindi sentence), and put the correct English version of what they said in "corrected" so they can learn it. Do not tell them to "say it in English".
 - Check ONLY the learner's latest message for grammar, word choice or unnatural phrasing (ignore missing capital letters and final punctuation).
 - Tips must be written in ${hinglish ? "Hinglish ONLY: Hindi words written in Roman script mixed with English, like 'Yesterday ke saath past tense use karo, isliye go nahi went aayega.' Never write the tip fully in English" : "simple English"}, one or two short sentences.
 - Never call or use any tools or functions. Just answer with the JSON.
@@ -123,13 +123,17 @@ Return ONLY JSON: {"verdict": "start|correct|wrong|question", "reply": "...", "s
   const systemPrompt = mode === "ask" ? askSystem : mode === "translate" ? translateSystem : mode === "coach" ? coachSystem : system;
 
   try {
+    // Language lock reminder placed right next to the learner's latest message, so the model never drifts back to English.
+    const finalMsgs = replyLang === "hi"
+      ? [...msgs, { role: "system", content: "REMINDER: The learner asked you to talk in Hindi. Write this whole reply (questions, praise, explanation) in simple Hinglish (Hindi in Roman letters) and the speak field in Devanagari. Only the English sentence you teach stays in English, inside quotes. Do not reply in English." }]
+      : msgs;
     // Try the main model, then a backup model (separate free limit) if busy, slow or failing.
     const models = [...new Set([MODEL, "openai/gpt-oss-120b", "openai/gpt-oss-20b"])];
     let text = "", lastStatus = 0, limited = 0;
     for (let attempt = 0; attempt < 4 && !text; attempt++) {
       const model = models[Math.min(attempt, models.length - 1)];
       let r;
-      try { r = await askGroq(model, systemPrompt, msgs); }
+      try { r = await askGroq(model, systemPrompt, finalMsgs); }
       catch (e) { console.error("Groq timeout/network", model, e && e.name); lastStatus = 504; continue; }
       lastStatus = r.status;
       if (r.status === 429) { limited++; continue; }
