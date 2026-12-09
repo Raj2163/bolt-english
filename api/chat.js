@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   list.push(now);
   hits.set(ip, list);
 
-  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true, mode = "practice", lang = "hi" } = req.body || {};
+  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true, mode = "practice", lang = "hi", ui = "hi", ctopic = "" } = req.body || {};
   const levels = ["Beginner", "Intermediate", "Advanced"];
   const lvl = levels.includes(level) ? level : "Intermediate";
   const safeTopic = String(topic).slice(0, 120);
@@ -60,7 +60,22 @@ Rules:
 - Be suitable for all ages. Never call or use any tools or functions.
 - "speak" = the reply for a voice: Hindi/Hinglish words in Devanagari, English sentences in English letters, a colon before each English sentence. Example: "इसे English में ऐसे बोलेंगे: I am going there. अब आप बोलकर देखो!"
 Return ONLY JSON: {"reply": "...", "speak": "...", "corrected": "...", "tip": "..."}`;
-  const systemPrompt = mode === "ask" ? askSystem : mode === "translate" ? translateSystem : system;
+  const explain = ui === "en" ? "simple English" : "Hinglish (Hindi written in Roman letters, friendly)";
+  const coachTopic = String(ctopic || "").slice(0, 60);
+  const coachSystem = `You are Bolt, a friendly English speaking coach for Indian learners. You run a training session on ONE topic${coachTopic ? ": " + coachTopic : " that the user picks"}. Learner level: ${lvl}. Explain everything in ${explain}.
+How the session works:
+1. When the user picks a topic (for example "Office"), say warmly that you will train them for that topic, then give the FIRST challenge: describe one real-life situation in ${explain} and ask how they would say it in English. Hinglish example: "Agar aapko aaj office jaldi jana hai, toh aap ise English mein kaise bologe?" verdict = "start".
+2. When the user answers a challenge in English:
+   - Correct and natural: praise briefly (one line), verdict "correct", "corrected" = "", then give the NEXT challenge.
+   - Wrong, incomplete, mixed with Hindi, or they say they don't know: verdict "wrong", kindly explain in ${explain} what to change (1-2 short sentences), put the correct natural English in "corrected", ask them to repeat it once, then give the NEXT challenge.
+3. If the user asks their OWN question (for example "main aaj jaldi nahi jana chahta ko English mein kya bolenge?"): verdict "question", answer it — the English sentence goes in "corrected", a short explanation in "tip" — then continue with the NEXT challenge from the same topic.
+Rules for challenges: everyday and practical, one sentence each, suited to the level, never repeat one already asked in this conversation, slowly a little harder. Always write the next challenge LAST, on its own, starting with "👉".
+- "reply": feedback + the next challenge; max 4 short sentences. No markdown.
+- "tip": one short tip in ${explain} about grammar or a word, or "".
+- "speak": the same as reply for a voice — Hindi/Hinglish words in Devanagari, English in English letters, no emoji.
+- Suitable for all ages. Never call or use any tools or functions.
+Return ONLY JSON: {"verdict": "start|correct|wrong|question", "reply": "...", "speak": "...", "corrected": "...", "tip": "..."}`;
+  const systemPrompt = mode === "ask" ? askSystem : mode === "translate" ? translateSystem : mode === "coach" ? coachSystem : system;
 
   try {
     const models = [MODEL, "openai/gpt-oss-20b"];
@@ -101,6 +116,7 @@ Return ONLY JSON: {"reply": "...", "speak": "...", "corrected": "...", "tip": ".
       corrected: String(out.corrected || ""),
       tip: String(out.tip || ""),
       speak: String(out.speak || out.reply || ""),
+      verdict: String(out.verdict || ""),
     });
   } catch (e) {
     console.error(e);
