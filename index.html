@@ -237,7 +237,7 @@ function addFix(corrected,tip,hindi){const d=document.createElement('div');d.cla
   const h=document.createElement('b');h.textContent=hindi?'English mein aise bolo:':'Better way to say it:';const c=document.createElement('div');c.className='c';c.textContent=corrected;
   d.append(h,c);if(tip){const t=document.createElement('div');t.textContent='💡 '+tip;d.append(t)}log.appendChild(d);log.scrollTop=log.scrollHeight}
 function addGood(){const d=document.createElement('div');d.className='good';d.textContent='✓ Perfect sentence!';log.appendChild(d)}
-function addReplay(text){const b=document.createElement('button');b.className='say';b.type='button';b.textContent='🔁 Hear again';b.onclick=()=>speak(text,true);log.appendChild(b)}
+function addReplay(text,alt){const b=document.createElement('button');b.className='say';b.type='button';b.textContent='🔁 Hear again';b.onclick=()=>speak(text,true,alt);log.appendChild(b)}
 function renderStarters(){const s=$('starters');s.innerHTML='';if(history.length>1)return;
   STARTERS.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);s.appendChild(b)})}
 
@@ -279,16 +279,17 @@ function pickVoice(){
   }
   document.querySelectorAll('.segb').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.g===gender)));
 }
-document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true)});
+document.querySelectorAll('.segb').forEach(b=>b.onclick=()=>{gender=b.dataset.g;store.set('boltGender',gender);pickVoice();speak(gender==='male'?"Hi! Ab main is awaaz mein bolunga.":"Hi! Ab main is awaaz mein bolungi.",true,gender==='male'?"Hi! अब मैं इस आवाज़ में बोलूँगा।":"Hi! अब मैं इस आवाज़ में बोलूँगी।")});
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;setTimeout(pickVoice,800)}
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
-$('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now. Kaisi lagi meri awaaz?",true)};
+$('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
 $('rateSel').onchange=e=>{rate=parseFloat(e.target.value);store.set('boltRate',String(rate));speak("Is this speed better for you?",true)};
-$('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true);
+$('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true,"Hello! I'm Bolt. मैं आपकी English practice में मदद करूँगा।");
 function clean(t){return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim()}
-function chunks(t){return (t.match(/[^.!?।\n]+[.!?।]*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
-async function speak(text,force){
+function chunks(t){return (t.match(/[^.!?।:\n]+[.!?।:]*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
+async function speak(text,force,alt){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
+  if(alt&&hiVoice&&/[\u0900-\u097F]/.test(alt))text=alt;
   speechSynthesis.cancel();
   setState('talking','Speaking…');
   for(const part of chunks(clean(text))){
@@ -296,7 +297,9 @@ async function speak(text,force){
       const u=new SpeechSynthesisUtterance(part);
       const hi=/[ऀ-ॿ]/.test(part);const v=hi?(hiVoice||voice):voice;
       if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');
-      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);u.pitch=fakeGender?(gender==='male'?0.7:1.35):(gender==='male'?0.95:1.05);
+      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);const fake=hi&&v===hiVoice?genderOf(hiVoice)!==gender&&genderOf(hiVoice)!=='?':fakeGender;
+      u.pitch=fake?(gender==='male'?0.7:1.35):(gender==='male'?0.95:1.05);
+      if(hi)u.rate=rate*0.95;
       u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
     });
     if(!bot.className.includes('talking'))break;
@@ -306,6 +309,7 @@ async function speak(text,force){
 
 const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMera kaam hai aapse English mein baat karna, taaki aapki English roz thodi-thodi behtar ho. Galti karne se bilkul mat ghabraiye. Main har galti ko pyaar se theek karunga aur chhota sa tip bhi dunga.";
 const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Sirf ek baar mic button dabaiye, phir bas boliye. Aap rukenge to main jawab dunga aur phir se sunne lagunga. Baat band karni ho to 🎤 dobara dabaiye.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Awaaz band karni ho to \"Bolt speaks\" dabaiye.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Upar se apna Level aur Topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
+const INTRO_SPEAK="नमस्ते! मैं Bolt हूँ, आपका English practice दोस्त। मेरा काम है आपसे English में बात करना, ताकि आपकी English रोज़ थोड़ी-थोड़ी बेहतर हो। ग़लती करने से बिल्कुल मत घबराइए। मैं हर ग़लती को प्यार से ठीक करूँगा और छोटा सा tip भी दूँगा।";
 let introShown=false;
 function greet(){
   const topic=$('topic').selectedOptions[0].textContent;
@@ -315,7 +319,7 @@ function greet(){
   if(!introShown){
     add('ai',INTRO);add('ai',HOWTO);
     const b=document.createElement('button');b.className='say';b.type='button';b.textContent='▶ Bolt ka intro suno';
-    b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true);log.appendChild(b);
+    b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true,INTRO_SPEAK+' '+g);log.appendChild(b);
     introShown=true;
   }else{add('ai',"Naya chat shuru! 👋")}
   add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
@@ -339,13 +343,13 @@ async function send(text){
     add('ai',e&&e.code==='rate'?'Thoda ruko — too many messages. Try again in a minute.':'Oops, my circuits got confused. Please try again.');
     history.pop();setState('','Try again');busy=false;$('send').disabled=false;afterReply();return;
   }
-  const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
+  const spk=String(out.speak||'');const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
   const isHindi=/[\u0900-\u097F]/.test(text)||!/\b(the|is|am|are|i|you|my|a|to|and|it|we|he|she|was|do|can|what|how|hi|hello)\b/i.test(text);
   if(corr&&norm(corr)!==norm(text))addFix(corr,tip,isHindi);else if(/[a-z]{3}/i.test(text)&&text.split(' ').length>2)addGood();
-  history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply);
+  history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply,spk);
   busy=false;$('send').disabled=false;
-  await speak(reply);
+  await speak(reply,false,spk);
   afterReply();
 }
 
