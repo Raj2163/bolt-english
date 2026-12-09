@@ -686,15 +686,24 @@ async function send(text){
   if(window.matchMedia('(max-width:760px)').matches){const c=document.querySelector('.chat'),r=c.getBoundingClientRect();if(r.top>window.innerHeight*.5||r.bottom<80)c.scrollIntoView({behavior:'smooth',block:'end'})}
   setState('thinking','Thinking…');
   let out;
+  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic});
+  const once=async()=>{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),45000);
+    try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctrl.signal});
+      if(r.status===429)throw{code:'rate'};if(!r.ok)throw{code:'server',status:r.status};return await r.json()}
+    catch(e){if(e&&e.name==='AbortError')throw{code:'slow'};throw e&&e.code?e:{code:'net'}}finally{clearTimeout(t)}};
   try{
-    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic})});
-    if(r.status===429)throw{code:'rate'};
-    if(!r.ok)throw{code:'server'};
-    out=await r.json();
+    if(navigator.onLine===false)throw{code:'offline'};
+    try{out=await once()}catch(e){if(e.code==='rate'||e.code==='offline'||e.status===403)throw e;await new Promise(r=>setTimeout(r,800));out=await once()} // one automatic retry
   }catch(e){
-    add('ai',e&&e.code==='rate'?'Thoda ruko 🙏 — abhi bahut saare messages aa gaye. Ek minute baad phir bhejo.':'Oho, mere circuits thode uljh gaye 😅 Ek baar phir bhejo.');
-    history.pop();setState('','Try again');busy=false;$('send').disabled=false;afterReply();return;
+    const c=e&&e.code;
+    add('ai',c==='rate'?L('Thoda ruko 🙏 — abhi bahut saare log baat kar rahe hain. Ek minute baad phir bhejo.','Please wait a moment 🙏 — lots of people are talking to me. Try again in a minute.')
+      :c==='offline'||c==='net'?L('Internet connection nahi mil raha 📶 — check karke phir bhejo.','No internet connection 📶 — please check and try again.')
+      :c==='slow'?L('Jawab aane mein der ho gayi ⏳ — ek baar phir bhejo.','That took too long ⏳ — please send it again.')
+      :L('Oho, mere circuits thode uljh gaye 😅 Ek baar phir bhejo.','Oops, my circuits got tangled 😅 Please send it again.'));
+    history.pop();setState('','Try again');busy=false;$('send').disabled=false;
+    const s2=$('starters');s2.innerHTML='';const rb=document.createElement('button');rb.type='button';rb.textContent=L('🔁 Dobara bhejo','🔁 Send again');rb.onclick=()=>send(text);s2.appendChild(rb);
+    if(mode==='coach'&&coachTopic)coachChips(),s2.prepend(rb);
+    afterReply();return;
   }
   const spk=String(out.speak||'');const reply=String(out.reply||'Can you say that again?'),corr=String(out.corrected||'').trim(),tip=String(out.tip||'').trim();
   const norm=s=>s.toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
