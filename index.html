@@ -9,6 +9,14 @@
 <meta property="og:description" content="Ek dost jaisa robot jo aapse English mein baat karta hai aur har galti pyaar se theek karta hai. Free hai, login ki zaroorat nahi.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0071e3">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bolt English">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:url" content="https://bolt-english.vercel.app">
+<meta property="og:image" content="https://bolt-english.vercel.app/icon-512.png">
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%235ac8fa'/%3E%3Cstop offset='1' stop-color='%230071e3'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='20' width='36' height='26' rx='12' fill='%23111'/%3E%3Crect x='22' y='27' width='6' height='10' rx='3' fill='%237ee8ff'/%3E%3Crect x='36' y='27' width='6' height='10' rx='3' fill='%237ee8ff'/%3E%3C/svg%3E">
@@ -210,6 +218,17 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .wgo{min-height:50px;padding:0 26px;font-size:17px;background:var(--blue);color:#fff}
 .wskip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer;text-decoration:underline}
 .modebar{padding:10px 16px 0}.modebar .seg{grid-template-columns:repeat(3,minmax(0,1fr))}.modebar .segb{padding:6px 4px;line-height:1.2;font-size:13px}.langpick{display:flex;gap:8px;flex-wrap:wrap}.langpick button{min-height:44px;border-radius:999px;border:1px solid var(--blue);background:var(--surface);color:var(--blue);padding:0 18px;font-size:15px;font-weight:600;cursor:pointer}.langpick button:hover{background:var(--blue);color:#fff}
+.sheet{border:0;border-radius:24px;padding:22px;width:min(420px,calc(100vw - 24px));background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.sheet::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+.shgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.shbtn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;font-weight:600;font-size:15px;text-decoration:none;color:#fff}
+.shbtn.wa{background:#25d366}.shbtn.tg{background:#229ed9}.shbtn.fb{background:#1877f2}.shbtn.xx{background:#111}
+.copyrow{display:flex;gap:8px;margin-top:14px}
+.copyrow input{flex:1;min-height:42px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;background:var(--soft);color:var(--ink)}
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.steps div{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.steps b{display:block;margin-bottom:4px}
+@media(max-width:600px){.navbtn .lbl{display:none}.navbtn{padding:0 11px}}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -254,7 +273,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 </head>
 <body>
 <nav class="nav"><div class="in"><div class="brand"><i></i>Bolt</div>
-  <div class="navr"><button type="button" class="navbtn ghost" id="progBtn">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
+  <div class="navr"><button type="button" class="navbtn ghost" id="installBtn" hidden title="Phone par app ki tarah add karo">📲<span class="lbl"> App install</span></button><button type="button" class="navbtn ghost" id="shareBtn" title="Doston ko bhejo">📤<span class="lbl"> Share</span></button><button type="button" class="navbtn ghost" id="progBtn">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
 
 <section class="hero">
   <h1>Speak English. <span>Fearlessly.</span></h1>
@@ -373,6 +392,22 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
     <button type="button" class="wskip" id="wSkip">Abhi nahi, seedha shuru karo</button>
   </div>
 </div>
+<dialog id="shareDlg" class="sheet" aria-labelledby="shTitle">
+  <div class="dh"><h2 id="shTitle">📤 Doston ko bhejo</h2><button type="button" class="x" data-close aria-label="Band karo">✕</button></div>
+  <p class="pnote">Bolt free hai — apne doston ko bhi English bolna sikhao!</p>
+  <div class="shgrid">
+    <a class="shbtn wa" id="shWa" target="_blank" rel="noopener">💬 WhatsApp</a>
+    <a class="shbtn tg" id="shTg" target="_blank" rel="noopener">✈️ Telegram</a>
+    <a class="shbtn fb" id="shFb" target="_blank" rel="noopener">📘 Facebook</a>
+    <a class="shbtn xx" id="shX" target="_blank" rel="noopener">𝕏 Twitter</a>
+  </div>
+  <div class="copyrow"><input id="shLink" readonly value="https://bolt-english.vercel.app" aria-label="Website link"><button type="button" class="navbtn" id="shCopy">Copy</button></div>
+</dialog>
+<dialog id="installDlg" class="sheet" aria-labelledby="inTitle">
+  <div class="dh"><h2 id="inTitle">📲 Bolt ko app banao</h2><button type="button" class="x" data-close aria-label="Band karo">✕</button></div>
+  <p class="pnote">Phone ki home screen par Bolt ka icon aa jayega — ek tap mein khulega, bilkul app ki tarah.</p>
+  <div class="steps" id="inSteps"></div>
+</dialog>
 <dialog id="progDlg" aria-labelledby="pTitle">
   <div class="dh"><h2 id="pTitle">📈 Meri progress</h2><button type="button" class="x" id="pClose" aria-label="Band karo">✕</button></div>
   <div id="pUser" class="puser"></div>
@@ -385,7 +420,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   <h3>Pichhle 7 din</h3>
   <div class="bars" id="pBars"></div>
   <p class="pnote" id="pNote"></p>
-  <div class="pact"><button type="button" class="navbtn" id="pLogin" hidden><span class="g">G</span> Google se login karo</button><button type="button" class="navbtn ghost" id="pLogout" hidden>Logout</button></div>
+  <div class="pact"><button type="button" class="navbtn ghost" id="pShare">📤 Progress share karo</button><button type="button" class="navbtn" id="pLogin" hidden><span class="g">G</span> Google se login karo</button><button type="button" class="navbtn ghost" id="pLogout" hidden>Logout</button></div>
 </dialog>
 
 <section class="feat" aria-label="Why Bolt">
@@ -765,6 +800,40 @@ document.querySelectorAll('#modeSeg .segb').forEach(b=>b.onclick=()=>{
   $('input').placeholder=mode==='ask'?'Kuch bhi poochho…':mode==='translate'?'Hindi mein likho… jaise: main wahan ja raha hoon':'Type in English…';
   greet();if(mode==='practice')syncPickers();
 });
+
+// ---- Share
+const SITE='https://bolt-english.vercel.app';
+function openDlg(id){try{$(id).showModal()}catch(e){$(id).setAttribute('open','')}}
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+['shareDlg','installDlg'].forEach(id=>$(id).addEventListener('click',e=>{if(e.target===$(id))$(id).close()}));
+async function shareText(text){
+  if(navigator.share){try{await navigator.share({title:'Bolt — English bolna seekho',text,url:SITE});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const t=encodeURIComponent(text+' '+SITE),u=encodeURIComponent(SITE);
+  $('shWa').href='https://wa.me/?text='+t;$('shTg').href='https://t.me/share/url?url='+u+'&text='+encodeURIComponent(text);
+  $('shFb').href='https://www.facebook.com/sharer/sharer.php?u='+u;$('shX').href='https://twitter.com/intent/tweet?text='+t;
+  openDlg('shareDlg');
+}
+$('shareBtn').onclick=()=>shareText('Main Bolt robot se English bolna seekh raha hoon! 🤖 Hindi se English, practice aur sawaal-jawab — sab free. Tum bhi try karo:');
+$('pShare').onclick=()=>{const s=streak();let said=0;Object.values(days).forEach(v=>said+=v.said||0);
+  shareText(`Maine Bolt ke saath ${said} English sentences bole${s?` aur ${s} din se lagataar practice kar raha hoon 🔥`:''}! Tum bhi English bolna seekho:`)};
+$('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SITE);$('shCopy').textContent='Copied ✓'}catch(e){$('shLink').select();$('shCopy').textContent='Ctrl+C dabao'}setTimeout(()=>$('shCopy').textContent='Copy',2000)};
+
+// ---- Install as app (PWA)
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+let deferredPrompt=null;
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;if(!standalone)$('installBtn').hidden=false});
+window.addEventListener('appinstalled',()=>{$('installBtn').hidden=true;deferredPrompt=null});
+if(!standalone&&(isIOS||/android/i.test(navigator.userAgent)))$('installBtn').hidden=false;
+$('installBtn').onclick=async()=>{
+  if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;return}
+  const st=$('inSteps');st.innerHTML='';
+  const steps=isIOS?[['iPhone / iPad (Safari)','1. Neeche Share button ⬆️ dabao'],['','2. "Add to Home Screen" chuno'],['','3. "Add" dabao — Bolt ka icon home screen par aa jayega']]
+    :[['Android (Chrome)','1. Upar right mein ⋮ (teen dots) dabao'],['','2. "Add to Home screen" ya "Install app" chuno'],['','3. "Install" / "Add" dabao — Bolt ka icon aa jayega']];
+  steps.forEach(([h,t])=>{const d=document.createElement('div');if(h){const b=document.createElement('b');b.textContent=h;d.append(b)}d.append(t);st.append(d)});
+  openDlg('installDlg');
+};
 
 // Friendly level / topic pickers (drive the hidden selects)
 function syncPickers(){

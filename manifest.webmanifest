@@ -1,0 +1,17 @@
+{
+  "name": "Bolt — English bolna seekho",
+  "short_name": "Bolt English",
+  "description": "Bolt robot se English mein baat karo, Hindi se English seekho, aur kuch bhi poochho.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbfbfd",
+  "theme_color": "#0071e3",
+  "lang": "hi-IN",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
