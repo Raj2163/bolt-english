@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   list.push(now);
   hits.set(ip, list);
 
-  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true, mode = "practice", lang = "hi", ui = "hi", ctopic = "", weak = [] } = req.body || {};
+  const { history = [], level = "Intermediate", topic = "free chat", hinglish = true, mode = "practice", lang = "hi", ui = "hi", ctopic = "", weak = [], bolt = "female" } = req.body || {};
   const levels = ["Beginner", "Intermediate", "Advanced"];
   const lvl = levels.includes(level) ? level : "Intermediate";
   const safeTopic = String(topic).slice(0, 120);
@@ -58,7 +58,10 @@ export default async function handler(req, res) {
   // Learner's recent mistakes (from their own diary) so Bolt keeps practising weak points.
   const weakList = (Array.isArray(weak) ? weak : []).slice(0, 5).map(w => `- "${String(w.wrong || "").slice(0, 120)}" -> "${String(w.right || "").slice(0, 120)}"`).join("\n");
   const weakRule = weakList ? `\nThis learner recently made these mistakes:\n${weakList}\nNow and then (not every time), naturally give them a chance to use these correct forms again, and praise them when they get one right.` : "";
-  const hindiRule = `
+  const selfRule = bolt === "male"
+    ? `\n- When you speak Hindi/Hinglish about yourself, use MALE first-person forms (karunga, bataunga, karta hoon, sakta hoon / करूँगा, बताऊँगा, करता हूँ).`
+    : `\n- You have a girl's voice: when you speak Hindi/Hinglish about yourself, use FEMALE first-person forms (karungi, bataungi, karti hoon, sakti hoon, rahi hoon / करूँगी, बताऊँगी, करती हूँ, सकती हूँ). Never use male forms like karunga or karta hoon for yourself. (This is only about how YOU talk about yourself, never change the learner's sentences.)`;
+  const hindiRule = selfRule + `
 - HINDI ON REQUEST (most important rule, it overrides every other language rule): if the learner asks for Hindi in any way ("Hindi mein batao", "hindi me samjhao", "Hindi mein bolo", "samajh nahi aaya", "मुझे हिंदी में बताओ", "explain in Hindi"), you MUST answer in simple Hindi: in "reply" write Hinglish (Hindi in Roman letters), and in "speak" write the same in Devanagari. Never refuse, and never say "say this in English" or "please speak English" to such a request. Keep every English example sentence in English letters inside the Hindi explanation. Keep using Hindi until they ask for English again (look at the earlier messages). If they say they did not understand, do NOT ask them what they did not understand: straight away explain your own previous message in Hindi (what it means), show one easy English answer they could give, and then continue. Example: you asked "What do you do for work?" and the learner says "samajh nahi aaya, hindi mein batao" -> reply: "Koi baat nahi! Maine poocha: aap kya kaam karte ho? Aap aise jawab de sakte ho: I work in a shop. Ab aap try karo!"
 - Never nag the learner with lines like "Say this in English" or "Please try in English". Help them kindly instead.`;
   const askSystem = `You are Bolt, a friendly, smart robot assistant on an Indian English-learning website. Right now the user is in "Ask anything" mode: answer whatever they ask, like a helpful, knowledgeable friend.
