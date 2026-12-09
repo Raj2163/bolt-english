@@ -184,6 +184,10 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .dclear{margin-top:8px;border:0;background:none;color:var(--sub);font-size:12px;cursor:pointer;text-decoration:underline;padding:4px 0}
 .navr{display:flex;gap:8px;align-items:center}
 .navbtn{display:inline-flex;align-items:center;gap:8px;min-height:34px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);padding:0 14px;font-size:14px;font-weight:600;cursor:pointer}
+.navbtn.sharebtn{background:#25d366;color:#fff;box-shadow:0 3px 10px rgba(37,211,102,.35);animation:shareHi 2.4s ease-in-out 1.5s 3}
+@keyframes shareHi{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.sharecard{align-self:center;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;background:#e9fbf0;border:1px solid #bdeccf;border-radius:16px;padding:10px 14px;font-size:14px;color:#106b3a;text-align:center}
+.sharecard button{border:0;background:#25d366;color:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer}
 .navbtn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .navbtn .g{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fff;color:#4285f4;font-weight:800;font-size:12px}
 .navbtn img{width:22px;height:22px;border-radius:50%;margin-left:-6px}
@@ -331,7 +335,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
 </head>
 <body>
 <nav class="nav"><div class="in"><div class="brand"><img src="/icon-192.png" alt="" width="26" height="26" style="border-radius:7px">Bolt</div>
-  <div class="navr"><button type="button" class="navbtn ghost" id="installBtn" hidden title="Phone par app ki tarah add karo">📲<span class="lbl"> App install</span></button><button type="button" class="navbtn ghost" id="shareBtn" title="Doston ko bhejo">📤<span class="lbl"> Share</span></button><button type="button" class="navbtn ghost" id="progBtn" data-en="📈 My progress">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
+  <div class="navr"><button type="button" class="navbtn ghost" id="installBtn" hidden title="Phone par app ki tarah add karo">📲<span class="lbl"> App install</span></button><button type="button" class="navbtn sharebtn" id="shareBtn" title="Doston ko bhejo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></svg><span data-en="Share">Share karo</span></button><button type="button" class="navbtn ghost" id="progBtn" data-en="📈 My progress">📈 Meri progress</button><button type="button" class="navbtn" id="authBtn" hidden><span class="g">G</span> Login</button></div></div></nav>
 
 <section class="hero">
   <h1>Speak English. <span>Fearlessly.</span></h1>
@@ -735,6 +739,7 @@ async function send(text){
   history.push({role:'assistant',content:reply});add('ai',reply);addReplay(reply,spk);
   busy=false;$('send').disabled=false;
   await speak(reply,false,spk);
+  sharePrompt();
   afterReply();
 }
 
@@ -780,6 +785,13 @@ function stopConvo(){
   if(!busy)setState('happy','Your turn — bolo!');
 }
 afterReply=()=>{if(convo)setTimeout(listen,350)};
+// After 6 replies, invite the user once to share Bolt with friends
+let replies=0;
+function sharePrompt(){replies++;if(replies!==6)return;try{if(localStorage.getItem('boltSharedAsk'))return;localStorage.setItem('boltSharedAsk','1')}catch(e){}
+  const d=document.createElement('div');d.className='sharecard';
+  d.innerHTML='<span>'+L('Bolt pasand aa raha hai? 😊 Apne doston ko bhi bhejo!','Enjoying Bolt? 😊 Send it to your friends!')+'</span>';
+  const b=document.createElement('button');b.type='button';b.textContent=L('📤 Share karo','📤 Share');b.onclick=()=>$('shareBtn').click();d.appendChild(b);
+  log.appendChild(d);log.scrollTop=log.scrollHeight}
 if(SR){
   $('mic').hidden=false;$('mic').title='Ek baar dabaiye aur baat shuru kijiye';
   const toggle=()=>{
