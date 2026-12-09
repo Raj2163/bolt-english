@@ -202,6 +202,13 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .pnote{font-size:13px;color:var(--sub);margin:14px 0 0}
 .pact{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
 @media(max-width:600px){#progBtn{display:none}.nav .in{padding:0 14px}}
+.welcome{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px;animation:in .3s ease-out}
+.wcard{background:var(--surface);border-radius:28px;box-shadow:var(--shadow);padding:30px 26px;max-width:380px;text-align:center}
+.wbot{font-size:56px;animation:float 2.5s ease-in-out infinite}
+.wcard h2{font-size:26px;font-weight:700;letter-spacing:-.02em;margin:6px 0 8px}
+.wcard p{color:var(--sub);margin:0 0 18px;font-size:16px}
+.wgo{min-height:50px;padding:0 26px;font-size:17px;background:var(--blue);color:#fff}
+.wskip{display:block;margin:12px auto 0;border:0;background:none;color:var(--sub);font-size:14px;cursor:pointer;text-decoration:underline}
 /* chat */
 .chat{display:flex;flex-direction:column;height:min(calc(100vh - 90px),720px);overflow:hidden;position:sticky;top:70px;align-self:start}
 .chat header{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
@@ -351,6 +358,15 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
   </section>
 </main>
 
+<div class="welcome" id="welcome" hidden>
+  <div class="wcard">
+    <div class="wbot" aria-hidden="true">🤖</div>
+    <h2>Hi! Main Bolt hoon 👋</h2>
+    <p>Aapka English practice dost. Mujhse milne ke liye neeche dabaiye — main apna intro sunaunga.</p>
+    <button type="button" class="navbtn wgo" id="wGo">▶ Bolt se milo</button>
+    <button type="button" class="wskip" id="wSkip">Abhi nahi, seedha shuru karo</button>
+  </div>
+</div>
 <dialog id="progDlg" aria-labelledby="pTitle">
   <div class="dh"><h2 id="pTitle">📈 Meri progress</h2><button type="button" class="x" id="pClose" aria-label="Band karo">✕</button></div>
   <div id="pUser" class="puser"></div>
@@ -470,9 +486,9 @@ async function speak(text,force,alt){
   setState('happy','Your turn — bolo!');
 }
 
-const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMera kaam hai aapse English mein baat karna, taaki aapki English roz thodi-thodi behtar ho. Galti karne se bilkul mat ghabraiye. Main har galti ko pyaar se theek karunga aur chhota sa tip bhi dunga.";
+const INTRO="Namaste! Main Bolt hoon, aapka English practice dost. 🤖\nMain aapki English bolne mein madad karta hoon. Main yeh sab kar sakta hoon:\n💬 Aapse English mein dost ki tarah baat karna\n✍️ Aapki har galti pyaar se theek karna, Hinglish tip ke saath\n🎤 Sahi sentence bol kar dohrane ki practice karwana\n🇮🇳 Hindi samajhna aur batana ki use English mein kaise bolein\n💼 Job interview, khana order, travel aur phone call ki practice\n📈 Aapka roz ka score, streak aur galtiyon ki diary rakhna\nGalti karne se bilkul mat ghabraiye!";
 const HOWTO="Mujhse aise baat kar sakte hain:\n🎤 Sirf ek baar mic button dabaiye, phir bas boliye. Aap rukenge to main jawab dunga aur phir se sunne lagunga. Baat band karni ho to 🎤 dobara dabaiye.\n⌨️ Ya neeche box mein type kijiye aur Enter dabaiye.\n🗣️ Main jawab bol kar sunaunga. Mujhe beech mein chup karana ho to robot par click kijiye. Awaaz, speed aur ladka/ladki ki awaaz ⚙️ Settings mein badal sakte hain.\n✍️ Aapki galti hogi to sahi sentence aur tip dikhaunga.\n🎯 Robot ke neeche apna level aur topic chuniye, jaise Job interview ya Travel.\nEnglish na aaye to Hindi mein likhiye. Main bataunga ki use English mein kaise bolte hain.";
-const INTRO_SPEAK="नमस्ते! मैं Bolt हूँ, आपका English practice दोस्त। मेरा काम है आपसे English में बात करना, ताकि आपकी English रोज़ थोड़ी-थोड़ी बेहतर हो। ग़लती करने से बिल्कुल मत घबराइए। मैं हर ग़लती को प्यार से ठीक करूँगा और छोटा सा tip भी दूँगा।";
+const INTRO_SPEAK="नमस्ते! मैं Bolt हूँ, आपका English practice दोस्त। मैं आपकी English बोलने में मदद करता हूँ। मैं आपसे English में दोस्त की तरह बात कर सकता हूँ। आपकी हर ग़लती प्यार से ठीक करता हूँ, और छोटा सा tip भी देता हूँ। सही sentence बोलकर दोहराने की practice करवाता हूँ। आप हिंदी में बोलेंगे, तो मैं बताऊँगा कि English में कैसे बोलें। Job interview, खाना order करना, travel और phone call की practice भी करवाता हूँ। और आपका रोज़ का score और streak भी रखता हूँ। ग़लती करने से बिल्कुल मत घबराइए! बात शुरू करने के लिए नीचे mic का बटन दबाइए।";
 let introShown=false;
 function greet(){
   const topic=$('topic').selectedOptions[0].textContent.replace(/^\S+\s/,'');
@@ -688,7 +704,21 @@ document.addEventListener('pointermove',e=>{if(/thinking/.test(bot.className))re
   lookAt(Math.max(-1,Math.min(1,(e.clientX-cx)/(260*k+120)))*9,Math.max(-1,Math.min(1,(e.clientY-cy)/(260*k+120)))*6);lastMove=Date.now()});
 setInterval(()=>{if(Date.now()-lastMove<5000||/thinking|talking|listening/.test(bot.className))return;
   const opts=[[-8,0],[0,0],[8,0],[0,-4],[6,3],[-6,3]];const o=opts[Math.floor(Math.random()*opts.length)];lookAt(o[0],o[1])},3200);
+let introPlayed=false;
+function playIntro(){
+  if(introPlayed)return;introPlayed=true;$('welcome').hidden=true;try{localStorage.setItem('boltIntroSeen','1')}catch(e){}
+  const g=history.length?history[history.length-1].content:'';
+  fx('wave',2400);setTimeout(()=>speak(INTRO.replace(/[🤖💬✍️🎤🇮🇳💼📈]/gu,''),true,INTRO_SPEAK),300);
+}
+$('wGo').onclick=e=>{e.stopPropagation();playIntro()};
+$('wSkip').onclick=e=>{e.stopPropagation();introPlayed=true;$('welcome').hidden=true;fx('wave',2300);try{localStorage.setItem('boltIntroSeen','1')}catch(e){}};
+let seenIntro=false;try{seenIntro=!!localStorage.getItem('boltIntroSeen')}catch(e){}
+if(seenIntro)introPlayed=true;else $('welcome').hidden=false;
 setTimeout(()=>fx('wave',2300),700);
+// first click/key anywhere also starts the intro (browsers allow sound only after a tap)
+const firstTouch=e=>{document.removeEventListener('pointerdown',firstTouch,true);document.removeEventListener('keydown',firstTouch,true);
+  if(e.target&&e.target.closest&&e.target.closest('#welcome,#mic,#bigMic,#input,#send,.starters,#authBtn'))return;playIntro()};
+document.addEventListener('pointerdown',firstTouch,true);document.addEventListener('keydown',firstTouch,true);
 const _good=addGood;addGood=function(){_good();fx('celebrate',1700)};
 const _fix=addFix;addFix=function(...a){_fix(...a);fx('nod',1000)};
 bot.addEventListener('click',()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))fx('wave',2300)});
