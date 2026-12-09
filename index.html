@@ -236,7 +236,12 @@ button,select,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .msg.ai{position:relative;padding-right:40px}
 .msg .say{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(0,113,227,.1);font-size:15px;cursor:pointer;line-height:30px;padding:0}
 .msg .say:active{transform:scale(.9)}
-.soundbar.calm{animation:none;background:rgba(0,113,227,.1);color:#0071e3;box-shadow:none;min-height:38px;font-size:14px}
+.soundbar{display:flex;align-items:center;justify-content:center;gap:10px;animation:sbBlink 1s ease-in-out infinite!important}
+.sbbot{width:34px;height:34px;border-radius:10px;background:#fff;flex:none;animation:sbDance .9s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sbBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,120,0,.65),0 6px 18px rgba(255,120,0,.35)}50%{opacity:.7;box-shadow:0 0 0 10px rgba(255,120,0,0),0 6px 18px rgba(255,120,0,.35)}}
+@keyframes sbDance{0%,100%{transform:rotate(-12deg) translateY(0)}25%{transform:rotate(0) translateY(-5px)}50%{transform:rotate(12deg) translateY(0)}75%{transform:rotate(0) translateY(-5px)}}
+.soundbar.calm .sbbot{animation:none;width:26px;height:26px}
+.soundbar.calm{animation:none!important;background:rgba(0,113,227,.1);color:#0071e3;box-shadow:none;min-height:38px;font-size:14px}
 .soundtip{margin:6px 16px 0;font-size:13px;color:#b25000;background:#fff4e5;border-radius:10px;padding:8px 10px}
 .vsw{display:flex;background:var(--soft);border-radius:999px;padding:3px;gap:2px;flex:none;margin-left:auto}
 .vsw button{border:0;background:none;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:600;color:var(--sub);cursor:pointer;display:flex;align-items:center;gap:4px;min-height:32px}
@@ -444,7 +449,7 @@ footer{text-align:center;color:var(--sub);font-size:12px;padding:0 22px 40px}
       <button type="button" class="segb" data-m="coach" role="radio" aria-checked="false" data-en="🏋️ Bolt trains you<small>Quiz training</small>">🏋️ Bolt sikhaye<small>Training</small></button>
       <button type="button" class="segb" data-m="ask" role="radio" aria-checked="false" data-en="🔍 Ask anything<small>Like Google</small>">🔍 Sawaal-jawab<small>Google jaisa</small></button>
     </div></div>
-    <button type="button" class="soundbar" id="soundBar" hidden data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</button>
+    <button type="button" class="soundbar" id="soundBar" hidden><img src="/icon-192.png" alt="" class="sbbot" width="34" height="34"><span data-en="🔊 Tap here to hear Bolt">🔊 Bolt ki awaaz sunne ke liye yahan dabao</span></button>
     <p class="soundtip" id="soundTip" hidden data-en="No sound? Turn off the iPhone silent switch (side button) and turn the volume up, then tap 🔊 again.">Awaaz nahi aayi? iPhone ka silent button (side wala) band karo aur volume badhao, phir 🔊 dabao.</p>
     <div class="log" id="log" aria-live="polite"></div>
     <div class="starters" id="starters"></div>
@@ -539,7 +544,13 @@ const TR={'Your turn — bolo!':'Your turn — speak!','Bhasha chuniye 👆':'Ch
  '✓ Perfect sentence! Shabaash 🎉':'✓ Perfect sentence! Well done 🎉','🔁 Hear again':'🔁 Hear again'};
 const TOPIC_EN=['💬 Free chat','💼 Job interview','🍔 Ordering food','✈️ Travel','🙋 Introduce yourself','📞 Phone call','⏰ Daily routine'];
 function tr(t){return uiLang==='en'&&TR[t]?TR[t]:t}
-function L(hi,en){return uiLang==='en'?en:hi}
+// Bolt talks about itself as a boy or a girl, matching the chosen voice (bataunga / bataungi, karta / karti hoon)
+function G(t){
+  if(typeof gender==='undefined'||gender!=='female'||!t)return t;
+  return String(t).replace(/\b(\w+?)(oo|u)nga\b/gi,'$1$2ngi').replace(/\b(\w+)ta hoon\b/gi,'$1ti hoon').replace(/\braha hoon\b/gi,'rahi hoon')
+    .replace(/([ऀ-ॿ]+?)(ूँ|ऊँ|ुं|ूं|ऊं)गा/g,'$1$2गी').replace(/([ऀ-ॿ]+)ता हूँ/g,'$1ती हूँ').replace(/रहा हूँ/g,'रही हूँ');
+}
+function L(hi,en){return uiLang==='en'?en:G(hi)}
 function applyLang(){
   document.documentElement.lang=uiLang==='en'?'en':'hi';
   document.querySelectorAll('[data-en]').forEach(el=>{if(el.dataset.hi===undefined)el.dataset.hi=el.innerHTML;el.innerHTML=uiLang==='en'?el.dataset.en:el.dataset.hi});
@@ -557,10 +568,10 @@ const STARTER_MAP={
   "talking about your daily routine":["I wake up at 6 o'clock.","Daily I goes to office by bus.","Shaam ko main walk pe jaata hoon","What is your routine?"]
 };
 
-function setState(s,t){t=tr(t);bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
+function setState(s,t){t=G(tr(t));bot.className='bot '+(s||'');statusEl.className='status '+({thinking:'think',talking:'talk',listening:'listen'}[s]||'');statusText.textContent=t}
 function add(cls,text){const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;d.dataset.t=text;
   if(cls==='ai'&&window.speechSynthesis){const b=document.createElement('button');b.type='button';b.className='say';b.setAttribute('aria-label','Suno');b.textContent='🔊';
-    b.onclick=e=>{e.stopPropagation();unlockAudio();const t=d.dataset.t;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)};d.appendChild(b)}
+    b.onclick=e=>{e.stopPropagation();unlockAudio();const t=d.dataset.t;speak(t,true,t===G(INTRO)?G(INTRO_SPEAK):undefined)};d.appendChild(b)}
   log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
 function addFix(corrected,tip,hindi,original){const d=document.createElement('div');d.className='fix';
   const h=document.createElement('b');h.textContent=tr(hindi?'English mein aise bolo:':'Better way to say it:');const c=document.createElement('div');c.className='c';c.textContent=corrected;
@@ -594,15 +605,19 @@ function score(v){
 const FEMALE=/female|woman|zira|heera|neerja|ananya|aria|jenny|samantha|victoria|karen|moira|tessa|veena|swara|kalpana|susan|hazel|libby|sonia|emma|michelle|ava|allison|serena|fiona|catherine|kate|joanna|salli|kimberly|ivy|amy|olivia|natasha|clara|leah|isla|zoe|google us english|google हिन्दी|lekha|priya|aditi|raveena/i;
 const MALE=/\bmale\b|\bman\b|david|mark|ravi|prabhat|aarav|rishi|hemant|madhur|guy|ryan|daniel|alex|fred|thomas|christopher|eric|george|\btom\b|arthur|aaron|brian|justin|matthew|joey|william|james|liam|oliver|kunal|aditya|arjun/i;
 function genderOf(v){if(/\bmale\b/i.test(v.name)&&!/female/i.test(v.name))return 'male';if(FEMALE.test(v.name))return 'female';if(MALE.test(v.name))return 'male';return '?'}
-let gender=store.get('boltGender')||'female',fakeGender=false;
+const effG=v=>{const g=genderOf(v);return g==='?'?'female':g}; // phones' unnamed default voices are usually female
+let gender=store.get('boltGender')||'female',fakeGender=false,hiOk=false;
 function pickVoice(){
   if(!window.speechSynthesis)return;
   voices=speechSynthesis.getVoices();
   const en=voices.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
-  const mine=en.filter(v=>genderOf(v)===gender);
+  const mine=en.filter(v=>effG(v)===gender);
   const list=mine.length?mine:en;fakeGender=!mine.length;   // no voice of that kind -> change pitch instead
   const hiAll=voices.filter(v=>/^hi/i.test(v.lang)).sort((a,b)=>score(b)-score(a));
-  hiVoice=hiAll.find(v=>genderOf(v)===gender)||hiAll[0]||null;
+  hiVoice=hiAll.find(v=>effG(v)===gender)||hiAll[0]||null;
+  // Use the Hindi voice for Hinglish only if it matches the chosen gender. Otherwise (e.g. male chosen but phone has
+  // only a female Hindi voice) the real male English voice reads the Hinglish in Roman letters, so Bolt sounds like a man.
+  hiOk=!!hiVoice&&(effG(hiVoice)===gender||fakeGender);
   const saved=store.get('boltVoice_'+gender);
   voice=list.find(v=>v.name===saved)||list[0]||null;
   const sel=$('voiceSel');
@@ -619,13 +634,13 @@ if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice
 rate=parseFloat(store.get('boltRate')||'1')||1;$('rateSel').value=String(rate);
 $('voiceSel').onchange=e=>{voice=voices.find(v=>v.name===e.target.value)||voice;store.set('boltVoice_'+gender,voice.name);speak("Hi! This is how I sound now.",true)};
 $('rateSel').onchange=e=>{rate=parseFloat(e.target.value);store.set('boltRate',String(rate));speak("Is this speed better for you?",true)};
-$('testVoice').onclick=()=>speak("Hello! I'm Bolt. Main aapki English practice mein madad karunga.",true,"Hello! I'm Bolt. मैं आपकी English practice में मदद करूँगा।");
+$('testVoice').onclick=()=>speak(G("Hello! I'm Bolt. Main aapki English practice mein madad karunga."),true,G("Hello! I'm Bolt. मैं आपकी English practice में मदद करूँगा।"));
 function clean(t){return t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/["“”]/g,'').replace(/\s+/g,' ').trim()}
 function chunks(t){return (t.match(/[^.!?।:\n]+[.!?।:]*/g)||[t]).map(x=>x.trim()).filter(Boolean)}
 let speakId=0;
 async function speak(text,force,alt){
   if((!voiceOn&&!force)||!window.speechSynthesis)return setState('happy','Your turn — bolo!');
-  if(alt&&hiVoice&&/[\u0900-\u097F]/.test(alt))text=alt;
+  if(alt&&hiOk&&/[\u0900-\u097F]/.test(alt))text=alt;
   const mySpeak=++speakId;
   if((speechSynthesis.speaking||speechSynthesis.pending)&&!silentPending){speechSynthesis.cancel();await new Promise(r=>setTimeout(r,180));if(mySpeak!==speakId)return}
   if(window.speechSynthesis.paused)speechSynthesis.resume();
@@ -636,7 +651,7 @@ async function speak(text,force,alt){
       const u=new SpeechSynthesisUtterance(part);
       const hi=/[ऀ-ॿ]/.test(part);const v=hi?(hiVoice||voice):voice;
       if(v)u.voice=v;u.lang=v?v.lang:(hi?'hi-IN':'en-IN');
-      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);const fake=hi&&v===hiVoice?genderOf(hiVoice)!==gender&&genderOf(hiVoice)!=='?':fakeGender;
+      u.rate=rate*(/natural|online|neural/i.test(v?v.name:'')?1:0.95);const fake=hi&&v===hiVoice?effG(hiVoice)!==gender:fakeGender;
       u.pitch=fake?(gender==='male'?0.7:1.35):(gender==='male'?0.95:1.05);
       if(hi)u.rate=rate*0.95;
       u.onstart=()=>{started=true;soundHelp(false)};u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,15000);
@@ -675,11 +690,11 @@ function greet(){
   if(mode==='ask'){
     log.innerHTML='';
     if(!askLang){
-      const q="Main aapke har sawaal ka jawab dunga, Google ki tarah! 🔍\nPehle bataiye — jawab kis bhasha mein chahiye?";
+      const q=G("Main aapke har sawaal ka jawab dunga, Google ki tarah! 🔍\nPehle bataiye — jawab kis bhasha mein chahiye?");
       history=[{role:'assistant',content:q}];add('ai',q);s2.innerHTML='';
       const box=document.createElement('div');box.className='langpick';
       [['hi','🇮🇳 Hindi mein'],['en','🇬🇧 English mein']].forEach(([v,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;
-        b.onclick=()=>{askLang=v;try{localStorage.setItem('boltAskLang',v)}catch(e){}greet();speak(v==='hi'?'Theek hai! Ab main Hindi mein jawab dunga. Poochhiye!':"Great! I will answer in English. Ask me anything!",true,v==='hi'?'ठीक है! अब मैं हिंदी में जवाब दूँगा। पूछिए!':'')};box.appendChild(b)});
+        b.onclick=()=>{askLang=v;try{localStorage.setItem('boltAskLang',v)}catch(e){}greet();speak(v==='hi'?G('Theek hai! Ab main Hindi mein jawab dunga. Poochhiye!'):"Great! I will answer in English. Ask me anything!",true,v==='hi'?G('ठीक है! अब मैं हिंदी में जवाब दूँगा। पूछिए!'):'')};box.appendChild(b)});
       log.appendChild(box);setState('happy','Bhasha chuniye 👆');$('topicNow').textContent='🔍 Sawaal-jawab';return;
     }
     const g=askLang==='hi'?L("Poochhiye jo bhi poochhna hai! Main Hindi mein jawab dunga. 🙂","Ask me anything! I will answer in Hindi. 🙂"):L("Poochhiye jo bhi poochhna hai! Main English mein jawab dunga. 🙂","Ask me anything! I will answer in English. 🙂");
@@ -693,9 +708,9 @@ function greet(){
     :`Let's practise "${topic}" together. Are you ready to start?`;
   history=[{role:'assistant',content:g}];log.innerHTML='';
   if(false){
-    add('ai',INTRO);add('ai',HOWTO);
+    add('ai',G(INTRO));add('ai',G(HOWTO));
     const b=document.createElement('button');b.className='say';b.type='button';b.textContent='▶ Bolt ka intro suno';
-    b.onclick=()=>speak(INTRO.replace(/🤖/g,'')+' '+g,true,INTRO_SPEAK+' '+g);log.appendChild(b);
+    b.onclick=()=>speak(G(INTRO).replace(/🤖/g,'')+' '+g,true,G(INTRO_SPEAK)+' '+g);log.appendChild(b);
     introShown=true;
   }
   add('ai',g);renderStarters();setState('happy','Your turn — bolo!');
@@ -710,7 +725,7 @@ async function send(text){
   if(document.activeElement!==input)showChatBottom();
   setState('thinking','Thinking…');
   let out;
-  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic,weak:(typeof diary!=='undefined'?diary:[]).slice(0,5).map(d=>({wrong:d.wrong,right:d.right}))});
+  const payload=JSON.stringify({history:history.slice(-12),level:$('level').value,topic:$('topic').value,hinglish,mode,lang:askLang||'hi',ui:uiLang,ctopic:coachTopic,bolt:gender,weak:(typeof diary!=='undefined'?diary:[]).slice(0,5).map(d=>({wrong:d.wrong,right:d.right}))});
   const once=async()=>{const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),45000);
     try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,signal:ctrl.signal});
       if(r.status===429)throw{code:'rate'};if(!r.ok)throw{code:'server',status:r.status};return await r.json()}
@@ -939,7 +954,7 @@ const MODE_SAY_EN={
   coach:["I will train you! First pick a topic, then I will ask you questions.",""],
   ask:["Ask me anything. Tap the mic and say your question.",""]
 };
-const MODE_SAY=new Proxy({},{get:(o,k)=>(uiLang==='en'?MODE_SAY_EN:MODE_SAY_HI)[k]});
+const MODE_SAY=new Proxy({},{get:(o,k)=>{const m=(uiLang==='en'?MODE_SAY_EN:MODE_SAY_HI)[k];return m&&[G(m[0]),G(m[1])]}});
 function playIntro(){ // kept for the sound bar: speaks the current mode's short intro
   introPlayed=true;$('welcome').hidden=true;fx('wave',2400);unlockAudio();
   const m=MODE_SAY[mode];if(m)speak(m[0],true,m[1]);
@@ -1022,10 +1037,10 @@ function unlockAudio(){
 if(window.speechSynthesis)$('soundBar').hidden=false;
 function soundHelp(on){const b=$('soundBar');b.classList.toggle('calm',!on);$('soundTip').hidden=!on}
 $('soundBar').onclick=()=>{
-  unlockAudio();soundHelp(false);if(speechSynthesis.paused)speechSynthesis.resume();
+  unlockAudio();$('soundTip').hidden=true;if(speechSynthesis.paused)speechSynthesis.resume();
   if(!introPlayed){playIntro();return}
   const last=[...log.querySelectorAll('.msg.ai')].pop();
-  if(last){const t=last.dataset.t||last.textContent;speak(t,true,t===INTRO?INTRO_SPEAK:undefined)}
+  if(last){const t=last.dataset.t||last.textContent;speak(t,true,t===G(INTRO)?G(INTRO_SPEAK):undefined)}
 };
 
 // ---- Share
